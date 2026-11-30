@@ -64,7 +64,6 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         <aside className={`sidebar${collapsed ? ' collapsed' : ''}${mobile ? ' mobile-open' : ''}`}>
           <Link href="/dashboard" className="brand">
             <Image src="/logo.webp" alt="Universal Cables" width={176} height={55} priority />
-            <span>USTAAD ADMIN</span>
           </Link>
           <nav aria-label="Main">
             {NAV.map(({ label, href, icon: Icon }) => (

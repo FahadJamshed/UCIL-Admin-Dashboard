@@ -24,7 +24,6 @@ h1, h2, h3 { font-family: 'Manrope', sans-serif; }
 .sidebar { position: fixed; inset: 0 auto 0 0; z-index: 40; width: 248px; background: var(--surface); border-right: 1px solid var(--line); display: flex; flex-direction: column; transition: width .2s, transform .2s; }
 .brand { display: flex; flex-direction: column; gap: 2px; padding: 18px 20px 14px; border-bottom: 1px solid var(--line-2); }
 .brand img { width: 176px; height: auto; object-fit: contain; object-position: left; }
-.brand span { font-size: 9px; font-weight: 800; letter-spacing: 1.6px; color: var(--brand-text); padding-left: 2px; }
 .sidebar nav { flex: 1; overflow-y: auto; padding: 12px 10px; display: flex; flex-direction: column; gap: 2px; }
 .nav-link { position: relative; display: flex; align-items: center; gap: 11px; padding: 9px 11px; border-radius: 8px; color: var(--ink-2); font-weight: 500; white-space: nowrap; }
 .nav-link svg { color: var(--muted); flex: 0 0 auto; }
@@ -39,7 +38,7 @@ h1, h2, h3 { font-family: 'Manrope', sans-serif; }
 .sidebar.collapsed { width: 72px; }
 .sidebar.collapsed .brand { padding: 18px 10px 14px; align-items: center; }
 .sidebar.collapsed .brand img { width: 46px; height: 46px; object-fit: cover; object-position: left; }
-.sidebar.collapsed .brand span, .sidebar.collapsed .nav-link span, .sidebar.collapsed .collapse span { display: none; }
+.sidebar.collapsed .nav-link span, .sidebar.collapsed .collapse span { display: none; }
 .sidebar.collapsed .nav-link { justify-content: center; padding: 10px 0; }
 .sidebar.collapsed .nav-count { position: absolute; top: 2px; right: 6px; min-width: 16px; padding: 0 4px; font-size: 9px; }
 .sidebar.collapsed .collapse { justify-content: center; }
@@ -393,7 +392,7 @@ textarea.input { resize: vertical; line-height: 1.5; }
 @media (max-width: 1020px) {
   .sidebar, .sidebar.collapsed { width: 260px; transform: translateX(-100%); }
   .sidebar.mobile-open { transform: none; box-shadow: 16px 0 40px #1c1f2430; }
-  .sidebar.collapsed .brand span, .sidebar.collapsed .nav-link span, .sidebar.collapsed .collapse span { display: initial; }
+  .sidebar.collapsed .nav-link span, .sidebar.collapsed .collapse span { display: initial; }
   .sidebar.collapsed .nav-link { justify-content: flex-start; padding: 9px 11px; }
   .sidebar.collapsed .brand img { width: 176px; height: auto; }
   .collapse { display: none; }
