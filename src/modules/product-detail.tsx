@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Pencil } from 'lucide-react';
+import { ImageField } from '@/components/image-field';
 import { usePortal } from '@/components/portal-provider';
 import { Btn, Card, DetailGrid, DetailHeader, Facts, RecordNotFound, Status, Table, Tabs, Toggle, useTab, useToast } from '@/components/ui';
 import { num, rs } from '@/lib/format';
@@ -23,18 +24,29 @@ export function ProductDetail({ id }: { id: string }) {
       <DetailHeader back="/products" backLabel="Back to Products" title={p.name}
         badges={<><Status>{p.status}</Status><span className="tag">{p.category}</span><span className="mono">{p.sku}</span></>}
         actions={<Btn icon={Pencil} onClick={() => setEditing(true)}>Edit product</Btn>} />
-      <Facts items={[['Size', p.size], ['Coil length', `${p.coilLength} m`], ['Price / rate', rs(p.price)], ['Reward / code', p.rewardEligible ? `${rs(p.cash)} + ${p.xp} XP` : 'Not eligible'], ['QR batches', batches.length], ['Credited scans', scans.filter(s => s.status === 'Credited').length]]} />
+      <Facts items={[['Size', p.sizeLabel], ['Coil length', `${p.coilLengthMeters} m`], ['Coil rate', rs(p.coilRatePkr)], ['Per meter', rs(p.ratePerMeterPkr)], ['Reward / coil', p.rewardEligible ? `${rs(p.cash)} + ${p.xp} XP` : 'Not eligible'], ['QR batches', batches.length]]} />
       <Tabs tabs={TABS} active={tab} onChange={setTab} counts={{ 'QR Batches': batches.length }} />
       {tab === 'Specifications' && (
         <div className="two-col">
-          <Card title="Specifications">
-            <DetailGrid items={[['Product name', p.name], ['SKU', <span key="s" className="mono">{p.sku}</span>], ['Category', p.category], ['Size', p.size], ['Conductor', p.conductor], ['Insulation', p.insulation], ['Voltage rating', p.voltage || '—'], ['Coil length', `${p.coilLength} m`], ['Price / rate', rs(p.price)]]} />
+          <Card title="Product detail sheet (as shown in app)">
+            <DetailGrid items={[
+              ['Product name', p.name], ['SKU', <span key="s" className="mono">{p.sku}</span>], ['Category', p.category], ['Size', p.sizeLabel],
+              ['Conductor', p.conductor || '—'], ['Voltage rating', p.voltageRating || '—'], ['Max current', p.currentRatingAmps ? `${p.currentRatingAmps} A` : '—'], ['Coil length', `${p.coilLengthMeters} m`],
+              ['Coil rate', rs(p.coilRatePkr)], ['Rate per meter', rs(p.ratePerMeterPkr)], ['Standard', p.standard || '—'], ['Applications', p.applications || '—'],
+              ['Safety note', p.safetyNotes || '—'],
+            ]} />
           </Card>
-          <Card title="App visibility & rewards">
-            <div className="toggle-row"><span><b>Reward eligible</b><small>QR / scratch codes on this product credit rewards.</small></span><Toggle on={!!p.rewardEligible} label="Reward eligible" onChange={v => { d.update('products', p.id, { rewardEligible: v }); toast(v ? 'Product is now reward eligible' : 'Rewards disabled for this product'); }} /></div>
-            <div className="toggle-row"><span><b>Show in cable calculator</b><small>Lists the product in the app’s calculator.</small></span><Toggle on={!!p.calculator} label="Calculator visibility" onChange={v => { d.update('products', p.id, { calculator: v }); toast(v ? 'Shown in calculator' : 'Hidden from calculator'); }} /></div>
-            <DetailGrid items={[['Default cash / code', p.rewardEligible ? rs(p.cash) : '—'], ['Default XP / code', p.rewardEligible ? p.xp : '—']]} />
-          </Card>
+          <div>
+            <Card title="Product image">
+              <ImageField value={p.image} shape="square" hint="Shown on the app product card and detail sheet. Changes save immediately."
+                onChange={v => { d.update('products', p.id, { image: v }); d.log(`${v ? 'Updated' : 'Removed'} image for ${p.name}`); toast(v ? 'Product image saved' : 'Product image removed'); }} />
+            </Card>
+            <Card title="App visibility & rewards">
+              <div className="toggle-row"><span><b>Active in app</b><small>Inactive products are hidden from the catalog and calculator.</small></span><Toggle on={p.status === 'Active'} label="Active in app" onChange={v => { d.update('products', p.id, { status: v ? 'Active' : 'Inactive' }); toast(v ? 'Product shown in the app' : 'Product hidden from the app'); }} /></div>
+              <div className="toggle-row"><span><b>Reward eligible</b><small>QR / scratch codes on this product credit cash and XP.</small></span><Toggle on={!!p.rewardEligible} label="Reward eligible" onChange={v => { d.update('products', p.id, { rewardEligible: v, ...(v ? {} : { cash: 0 }) }); toast(v ? 'Product is now reward eligible' : 'Rewards disabled for this product'); }} /></div>
+              <DetailGrid items={[['Reward per coil', p.rewardEligible ? rs(p.cash) : '—'], ['XP per coil', p.rewardEligible ? p.xp : '—']]} />
+            </Card>
+          </div>
         </div>
       )}
       {tab === 'QR Batches' && (

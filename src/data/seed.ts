@@ -1,231 +1,290 @@
 // Demo seed data for the UCIL Ustaad admin portal.
-// Every collection maps to a feature in the UCIL Ustaad mobile app.
+// Aligned with the UCIL Ustaad mobile app (see the app's technical audit): every collection maps to an app feature,
+// and names, statuses, code formats, rank tiers, badges, missions, campaigns, products and rules match the app.
+
+export const CITIES = ['Lahore', 'Karachi', 'Islamabad', 'Rawalpindi', 'Faisalabad', 'Multan', 'Gujranwala', 'Peshawar', 'Quetta', 'Sialkot', 'Hyderabad', 'Bahawalpur'];
+export const SPECIALIZATIONS = ['House Wiring', 'Commercial Wiring', 'Industrial', 'Solar Installation', 'AC & Appliances', 'General Electrician'];
+
+const prefs = { redemptions: true, payments: true };
 
 export const electricians = [
-  { id: 'U-10482', experience: 9, name: 'Muhammad Ahsan', phone: '+92 300 812 4410', cnic: '35202-1234567-1', city: 'Lahore', area: 'Johar Town', rank: 'Gold', xp: 12840, balance: 7250, lifetime: 38400, status: 'Active', verification: 'Verified', joined: 'Apr 12, 2026', language: 'Urdu' },
-  { id: 'U-10479', experience: 6, name: 'Bilal Ahmed', phone: '+92 321 667 0932', cnic: '42101-2345678-3', city: 'Karachi', area: 'Gulshan-e-Iqbal', rank: 'Silver', xp: 8240, balance: 4120, lifetime: 21650, status: 'Active', verification: 'Verified', joined: 'Apr 10, 2026', language: 'Urdu' },
-  { id: 'U-10473', experience: 14, name: 'Usman Tariq', phone: '+92 333 105 7812', cnic: '61101-3456789-5', city: 'Islamabad', area: 'G-11', rank: 'Platinum', xp: 19200, balance: 12900, lifetime: 56300, status: 'Active', verification: 'Verified', joined: 'Apr 08, 2026', language: 'English' },
-  { id: 'U-10468', experience: 3, name: 'Hassan Raza', phone: '+92 301 924 0184', cnic: '33100-4567890-7', city: 'Faisalabad', area: 'D Ground', rank: 'Bronze', xp: 3460, balance: 1860, lifetime: 7900, status: 'Active', verification: 'Verified', joined: 'Apr 05, 2026', language: 'Urdu' },
-  { id: 'U-10455', experience: 7, name: 'Kamran Iqbal', phone: '+92 345 208 6651', cnic: '36302-5678901-9', city: 'Multan', area: 'Bosan Road', rank: 'Silver', xp: 6910, balance: 5350, lifetime: 15200, status: 'Blocked', verification: 'Verified', joined: 'Mar 28, 2026', language: 'Urdu' },
-  { id: 'U-10441', experience: 11, name: 'Saqib Hussain', phone: '+92 312 705 9821', cnic: '37405-6789012-1', city: 'Rawalpindi', area: 'Saddar', rank: 'Gold', xp: 11760, balance: 6890, lifetime: 33100, status: 'Active', verification: 'Verified', joined: 'Mar 21, 2026', language: 'English' },
-  { id: 'U-10432', experience: 2, name: 'Naveed Akhtar', phone: '+92 322 510 4477', cnic: '34101-7890123-3', city: 'Gujranwala', area: 'Satellite Town', rank: 'Starter', xp: 920, balance: 420, lifetime: 1250, status: 'Active', verification: 'Verified', joined: 'Mar 18, 2026', language: 'Urdu' },
-  { id: 'U-10418', experience: 8, name: 'Imran Shah', phone: '+92 334 812 2850', cnic: '17301-8901234-5', city: 'Peshawar', area: 'Hayatabad', rank: 'Silver', xp: 7530, balance: 3410, lifetime: 18900, status: 'Inactive', verification: 'Verified', joined: 'Mar 13, 2026', language: 'Urdu' },
-  { id: 'U-10399', experience: 10, name: 'Farhan Ali', phone: '+92 300 701 2289', cnic: '35202-9012345-7', city: 'Lahore', area: 'Model Town', rank: 'Gold', xp: 10450, balance: 8240, lifetime: 29800, status: 'Active', verification: 'Verified', joined: 'Mar 02, 2026', language: 'English' },
-  { id: 'U-10385', experience: 4, name: 'Zeeshan Malik', phone: '+92 321 603 0924', cnic: '42201-0123456-9', city: 'Karachi', area: 'North Nazimabad', rank: 'Bronze', xp: 2870, balance: 1670, lifetime: 5400, status: 'Active', verification: 'Verified', joined: 'Feb 26, 2026', language: 'Urdu' },
-  { id: 'U-10501', experience: 1, name: 'Asad Mehmood', phone: '+92 302 118 7743', cnic: '35201-1122334-1', city: 'Lahore', area: 'Shadman', rank: 'Starter', xp: 0, balance: 0, lifetime: 0, status: 'Inactive', verification: 'Pending', joined: 'Nov 29, 2026', language: 'Urdu' },
-  { id: 'U-10502', experience: 5, name: 'Waqas Javed', phone: '+92 315 640 2291', cnic: '61101-5566778-3', city: 'Islamabad', area: 'I-8', rank: 'Starter', xp: 0, balance: 0, lifetime: 0, status: 'Inactive', verification: 'Pending', joined: 'Nov 30, 2026', language: 'English' },
+  { id: 'U-10482', name: 'Muhammad Ahsan', phone: '03008124410', city: 'Lahore', area: 'Johar Town', experience: 9, specialization: 'House Wiring', referralCode: 'USTAAD-A482', referredBy: '', rank: 'Platinum Ustaad', xp: 3240, balance: 2250, pending: 0, lifetime: 18400, verifiedScans: 148, status: 'Active', cnic: '35202-1234567-1', cnicStatus: 'Verified', joined: 'Apr 12, 2026', failedAttempts: 0, lockedUntil: '', maxDiscount: '', leaderboardHidden: false, notificationPrefs: prefs },
+  { id: 'U-10479', name: 'Bilal Ahmed', phone: '03216670932', city: 'Karachi', area: 'Gulshan-e-Iqbal', experience: 6, specialization: 'Commercial Wiring', referralCode: 'USTAAD-B479', referredBy: 'U-10482', rank: 'Gold Ustaad', xp: 1820, balance: 620, pending: 0, lifetime: 9650, verifiedScans: 84, status: 'Active', cnic: '', cnicStatus: 'Not submitted', joined: 'Apr 10, 2026', failedAttempts: 0, lockedUntil: '', maxDiscount: '', leaderboardHidden: false, notificationPrefs: prefs },
+  { id: 'U-10473', name: 'Usman Tariq', phone: '03331057812', city: 'Islamabad', area: 'G-11', experience: 14, specialization: 'Solar Installation', referralCode: 'USTAAD-U473', referredBy: '', rank: 'Elite Ustaad', xp: 5920, balance: 900, pending: 0, lifetime: 31300, verifiedScans: 236, status: 'Active', cnic: '61101-3456789-5', cnicStatus: 'Verified', joined: 'Apr 08, 2026', failedAttempts: 0, lockedUntil: '', maxDiscount: 10, leaderboardHidden: false, notificationPrefs: prefs },
+  { id: 'U-10468', name: 'Hassan Raza', phone: '03019240184', city: 'Faisalabad', area: 'D Ground', experience: 3, specialization: 'House Wiring', referralCode: 'USTAAD-H468', referredBy: 'U-10473', rank: 'Bronze Ustaad', xp: 460, balance: 1860, pending: 0, lifetime: 4900, verifiedScans: 31, status: 'Active', cnic: '', cnicStatus: 'Not submitted', joined: 'Apr 05, 2026', failedAttempts: 0, lockedUntil: '', maxDiscount: '', leaderboardHidden: false, notificationPrefs: { redemptions: true, payments: false } },
+  { id: 'U-10455', name: 'Kamran Iqbal', phone: '03452086651', city: 'Multan', area: 'Bosan Road', experience: 7, specialization: 'General Electrician', referralCode: 'USTAAD-K455', referredBy: 'U-10468', rank: 'Silver Ustaad', xp: 1210, balance: 5350, pending: 0, lifetime: 8200, verifiedScans: 72, status: 'Blocked', statusNote: 'Repeated duplicate and suspicious scans', cnic: '', cnicStatus: 'Not submitted', joined: 'Mar 28, 2026', failedAttempts: 0, lockedUntil: '', maxDiscount: '', leaderboardHidden: true, notificationPrefs: prefs },
+  { id: 'U-10441', name: 'Saqib Hussain', phone: '03127059821', city: 'Rawalpindi', area: 'Saddar', experience: 11, specialization: 'Industrial', referralCode: 'USTAAD-S441', referredBy: '', rank: 'Gold Ustaad', xp: 2640, balance: 2890, pending: 120, lifetime: 16100, verifiedScans: 121, status: 'Active', cnic: '37405-6789012-1', cnicStatus: 'Pending', joined: 'Mar 21, 2026', failedAttempts: 0, lockedUntil: '', maxDiscount: '', leaderboardHidden: false, notificationPrefs: prefs },
+  { id: 'U-10432', name: 'Naveed Akhtar', phone: '03225104477', city: 'Gujranwala', area: 'Satellite Town', experience: 2, specialization: 'House Wiring', referralCode: 'USTAAD-N432', referredBy: '', rank: 'Starter Ustaad', xp: 180, balance: 420, pending: 0, lifetime: 650, verifiedScans: 6, status: 'Active', cnic: '', cnicStatus: 'Not submitted', joined: 'Mar 18, 2026', failedAttempts: 0, lockedUntil: '', maxDiscount: '', leaderboardHidden: false, notificationPrefs: prefs },
+  { id: 'U-10418', name: 'Imran Shah', phone: '03348122850', city: 'Peshawar', area: 'Hayatabad', experience: 8, specialization: 'AC & Appliances', referralCode: 'USTAAD-I418', referredBy: '', rank: 'Silver Ustaad', xp: 980, balance: 3410, pending: 0, lifetime: 7900, verifiedScans: 58, status: 'Inactive', statusNote: 'Deactivated on request', cnic: '', cnicStatus: 'Not submitted', joined: 'Mar 13, 2026', failedAttempts: 0, lockedUntil: '', maxDiscount: '', leaderboardHidden: false, notificationPrefs: prefs },
+  { id: 'U-10399', name: 'Farhan Ali', phone: '03007012289', city: 'Lahore', area: 'Model Town', experience: 10, specialization: 'Solar Installation', referralCode: 'USTAAD-F399', referredBy: '', rank: 'Gold Ustaad', xp: 2310, balance: 8240, pending: 0, lifetime: 14800, verifiedScans: 109, status: 'Active', cnic: '35202-9012345-7', cnicStatus: 'Verified', joined: 'Mar 02, 2026', failedAttempts: 0, lockedUntil: '', maxDiscount: 8, leaderboardHidden: false, notificationPrefs: prefs },
+  { id: 'U-10385', name: 'Zeeshan Malik', phone: '03216030924', city: 'Karachi', area: 'North Nazimabad', experience: 4, specialization: 'House Wiring', referralCode: 'USTAAD-Z385', referredBy: 'U-10399', rank: 'Bronze Ustaad', xp: 610, balance: 1670, pending: 0, lifetime: 3400, verifiedScans: 26, status: 'Active', cnic: '', cnicStatus: 'Not submitted', joined: 'Feb 26, 2026', failedAttempts: 0, lockedUntil: '', maxDiscount: '', leaderboardHidden: false, notificationPrefs: prefs },
+  { id: 'U-10501', name: 'Asad Mehmood', phone: '03021187743', city: 'Lahore', area: 'Shadman', experience: 1, specialization: 'General Electrician', referralCode: 'USTAAD-A501', referredBy: 'U-10479', rank: 'Starter Ustaad', xp: 0, balance: 0, pending: 0, lifetime: 0, verifiedScans: 0, status: 'Active', cnic: '', cnicStatus: 'Not submitted', joined: 'Nov 29, 2026', failedAttempts: 0, lockedUntil: '', maxDiscount: '', leaderboardHidden: false, notificationPrefs: prefs },
+  { id: 'U-10502', name: 'Waqas Javed', phone: '03156402291', city: 'Islamabad', area: 'I-8', experience: 5, specialization: 'Commercial Wiring', referralCode: 'USTAAD-W502', referredBy: 'U-10441', rank: 'Starter Ustaad', xp: 0, balance: 0, pending: 0, lifetime: 0, verifiedScans: 0, status: 'Active', cnic: '', cnicStatus: 'Not submitted', joined: 'Nov 30, 2026', failedAttempts: 5, lockedUntil: 'Nov 30, 2026 11:05', maxDiscount: '', leaderboardHidden: false, notificationPrefs: prefs },
 ];
 
 export const deleteRequests = [
   { id: 'DEL-01', electricianId: 'U-10479', date: 'Nov 24, 2026', reason: 'Switching to another platform', status: 'Pending', note: '' },
   { id: 'DEL-02', electricianId: 'U-10432', date: 'Nov 22, 2026', reason: 'Privacy request', status: 'Pending', note: '' },
-  { id: 'DEL-03', electricianId: 'U-10455', date: 'Nov 21, 2026', reason: 'No longer using the app', status: 'Pending', note: '' },
-  { id: 'DEL-04', electricianId: 'U-10418', date: 'Nov 15, 2026', reason: 'Account cleanup', status: 'Approved', note: 'Wallet settled before closure' },
+  { id: 'DEL-03', electricianId: 'U-10418', date: 'Nov 15, 2026', reason: 'Account cleanup', status: 'Approved', note: 'Wallet settled before closure' },
 ];
 
+// Product categories shown as pills in the app's Products tab. "Armoured" exists in the app's data model but has no products yet.
 export const categories = [
-  { id: 'PC-1', name: 'House Wiring', description: 'Single core PVC cables for domestic wiring' },
-  { id: 'PC-2', name: 'Power Cable', description: 'Low voltage power distribution cables' },
-  { id: 'PC-3', name: 'Industrial', description: 'Heavy duty cables for industrial loads' },
-  { id: 'PC-4', name: 'Flexible', description: 'Multi-strand flexible cords' },
+  { id: 'PC-1', name: 'Domestic PVC', description: 'PVC insulated copper wires for house wiring', status: 'Active' },
+  { id: 'PC-2', name: 'Heavy Feeder', description: 'Heavy copper cables for sub-mains, AC and main feeders', status: 'Active' },
+  { id: 'PC-3', name: 'Solar DC', description: 'TUV certified DC cables for solar installations', status: 'Active' },
+  { id: 'PC-4', name: 'Flexible', description: 'Multi-strand flexible wires and cords', status: 'Active' },
+  { id: 'PC-5', name: 'Armoured', description: 'Armoured power cables (no products yet, hidden in the app)', status: 'Hidden' },
 ];
 
+// Rates are the app's catalog rates. Current rating, standard and applications are sample values: replace with UCIL's data sheets.
 export const products = [
-  { id: 'P-001', name: 'PVC Insulated Cable 2.5mm', sku: 'UC-PVC-2.5-RD', category: 'House Wiring', size: '2.5 mm²', conductor: 'Copper', insulation: 'PVC', voltage: '450/750 V', coilLength: 90, price: 8950, rewardEligible: true, cash: 25, xp: 50, calculator: true, status: 'Active' },
-  { id: 'P-002', name: 'PVC Insulated Cable 4mm', sku: 'UC-PVC-4-BK', category: 'House Wiring', size: '4 mm²', conductor: 'Copper', insulation: 'PVC', voltage: '450/750 V', coilLength: 90, price: 13900, rewardEligible: true, cash: 40, xp: 80, calculator: true, status: 'Active' },
-  { id: 'P-003', name: 'Single Core Cable 6mm', sku: 'UC-SC-6-GN', category: 'Power Cable', size: '6 mm²', conductor: 'Copper', insulation: 'PVC', voltage: '450/750 V', coilLength: 90, price: 20400, rewardEligible: true, cash: 60, xp: 120, calculator: true, status: 'Active' },
-  { id: 'P-004', name: 'Industrial Cable 10mm', sku: 'UC-IC-10-BL', category: 'Industrial', size: '10 mm²', conductor: 'Copper', insulation: 'XLPE', voltage: '0.6/1 kV', coilLength: 100, price: 36800, rewardEligible: true, cash: 100, xp: 200, calculator: false, status: 'Active' },
-  { id: 'P-005', name: 'Flexible Cable 1.5mm', sku: 'UC-FX-1.5-WH', category: 'Flexible', size: '1.5 mm²', conductor: 'Copper', insulation: 'PVC', voltage: '300/500 V', coilLength: 90, price: 5600, rewardEligible: true, cash: 20, xp: 40, calculator: true, status: 'Active' },
-  { id: 'P-006', name: 'Twin Flat Cable 1mm', sku: 'UC-TF-1-GR', category: 'Flexible', size: '1 mm²', conductor: 'Copper', insulation: 'PVC', voltage: '300/500 V', coilLength: 90, price: 4100, rewardEligible: false, cash: 0, xp: 0, calculator: false, status: 'Inactive' },
+  { id: 'prod-3029', sku: 'UCIL-PVC-3029', name: 'UCIL 3/.029 PVC Insulated Wire', sizeLabel: '3/.029', category: 'Domestic PVC', conductor: 'Annealed copper', voltageRating: '450/750 V', currentRatingAmps: 10, coilLengthMeters: 90, coilRatePkr: 4850, ratePerMeterPkr: 54, standard: 'PS IEC 60227', applications: 'Lighting circuits, switchboards', safetyNotes: 'Use within rated current. Do not run through wet areas without conduit.', rewardEligible: true, cash: 100, xp: 50, status: 'Active' },
+  { id: 'prod-7029', sku: 'UCIL-PVC-7029', name: 'UCIL 7/.029 PVC Copper Coil', sizeLabel: '7/.029', category: 'Domestic PVC', conductor: 'Annealed copper', voltageRating: '450/750 V', currentRatingAmps: 17, coilLengthMeters: 90, coilRatePkr: 9600, ratePerMeterPkr: 107, standard: 'PS IEC 60227', applications: 'Power sockets, fans, general house wiring', safetyNotes: 'Use within rated current. Terminate with proper lugs.', rewardEligible: true, cash: 120, xp: 60, status: 'Active' },
+  { id: 'prod-7036', sku: 'UCIL-PVC-7036', name: 'UCIL 7/.036 Heavy Copper Cable', sizeLabel: '7/.036', category: 'Heavy Feeder', conductor: 'Annealed copper', voltageRating: '450/750 V', currentRatingAmps: 24, coilLengthMeters: 90, coilRatePkr: 14800, ratePerMeterPkr: 165, standard: 'PS IEC 60227', applications: 'Kitchen circuits, geysers, heavy appliances', safetyNotes: 'Size breakers to the cable rating.', rewardEligible: true, cash: 150, xp: 75, status: 'Active' },
+  { id: 'prod-7044', sku: 'UCIL-PVC-7044', name: 'UCIL 7/.044 AC & Sub-Main Cable', sizeLabel: '7/.044', category: 'Heavy Feeder', conductor: 'Annealed copper', voltageRating: '450/750 V', currentRatingAmps: 32, coilLengthMeters: 90, coilRatePkr: 22400, ratePerMeterPkr: 249, standard: 'PS IEC 60227', applications: 'Split AC units, sub-main distribution', safetyNotes: 'Dedicated circuit recommended for each AC.', rewardEligible: true, cash: 180, xp: 90, status: 'Active' },
+  { id: 'prod-7064', sku: 'UCIL-FDR-7064', name: 'UCIL 7/.064 Main Feeder Cable', sizeLabel: '7/.064', category: 'Heavy Feeder', conductor: 'Annealed copper', voltageRating: '450/750 V', currentRatingAmps: 55, coilLengthMeters: 90, coilRatePkr: 46500, ratePerMeterPkr: 517, standard: 'PS IEC 60227', applications: 'Main incoming feeders, distribution boards', safetyNotes: 'Installation by a qualified electrician only.', rewardEligible: true, cash: 240, xp: 115, status: 'Active' },
+  { id: 'prod-solar4', sku: 'UCIL-SOL-4MM', name: 'UCIL 4mm² TUV Solar DC Cable', sizeLabel: '4mm² DC', category: 'Solar DC', conductor: 'Tinned copper', voltageRating: '1.5 kV DC', currentRatingAmps: 55, coilLengthMeters: 100, coilRatePkr: 18500, ratePerMeterPkr: 185, standard: 'TUV 2 PfG 1169', applications: 'Solar panel strings, inverter DC input', safetyNotes: 'UV resistant. Use MC4 connectors rated for DC.', rewardEligible: true, cash: 220, xp: 110, status: 'Active' },
+  { id: 'prod-flex40', sku: 'UCIL-FLX-4076', name: 'UCIL 40/.0076 2-Core Flexible Wire', sizeLabel: '40/.0076 2C', category: 'Flexible', conductor: 'Annealed copper', voltageRating: '300/500 V', currentRatingAmps: 10, coilLengthMeters: 90, coilRatePkr: 6900, ratePerMeterPkr: 77, standard: 'PS IEC 60227', applications: 'Appliance cords, extension leads', safetyNotes: 'Not for fixed wiring.', rewardEligible: false, cash: 0, xp: 0, status: 'Active' },
 ];
 
+// Code formats match the app: QR "UCIL-2026-XXXX-XXXX", scratch "SCR-XXXX-XXXXXX".
 export const qrBatches = [
-  { id: 'QB-2611', name: 'Nov 2026 — 2.5mm Lahore plant', productId: 'P-001', type: 'QR + Scratch', quantity: 5000, redeemed: 3120, cash: 25, xp: 50, created: 'Nov 01, 2026', expiry: 'Oct 31, 2027', status: 'Active' },
-  { id: 'QB-2612', name: 'Nov 2026 — 4mm', productId: 'P-002', type: 'QR + Scratch', quantity: 4000, redeemed: 1980, cash: 40, xp: 80, created: 'Nov 03, 2026', expiry: 'Oct 31, 2027', status: 'Active' },
-  { id: 'QB-2613', name: 'Nov 2026 — 6mm', productId: 'P-003', type: 'QR', quantity: 3000, redeemed: 1104, cash: 60, xp: 120, created: 'Nov 05, 2026', expiry: 'Oct 31, 2027', status: 'Active' },
-  { id: 'QB-2614', name: 'Industrial 10mm Q4', productId: 'P-004', type: 'QR', quantity: 1500, redeemed: 412, cash: 100, xp: 200, created: 'Nov 10, 2026', expiry: 'Dec 31, 2027', status: 'Paused' },
-  { id: 'QB-2615', name: 'Dec 2026 — 1.5mm flex', productId: 'P-005', type: 'Scratch', quantity: 6000, redeemed: 0, cash: 20, xp: 40, created: 'Nov 28, 2026', expiry: 'Nov 30, 2027', status: 'Draft' },
+  { id: 'QB-2611', name: 'Nov 2026, 7/.029 Lahore plant', productId: 'prod-7029', type: 'QR + Scratch', quantity: 5000, redeemed: 3120, cash: 120, xp: 60, created: 'Nov 01, 2026', expiry: 'Oct 31, 2027', status: 'Active' },
+  { id: 'QB-2612', name: 'Nov 2026, 3/.029', productId: 'prod-3029', type: 'QR + Scratch', quantity: 4000, redeemed: 1980, cash: 100, xp: 50, created: 'Nov 03, 2026', expiry: 'Oct 31, 2027', status: 'Active' },
+  { id: 'QB-2613', name: 'Nov 2026, 7/.044 AC cable', productId: 'prod-7044', type: 'QR', quantity: 3000, redeemed: 1104, cash: 180, xp: 90, created: 'Nov 05, 2026', expiry: 'Oct 31, 2027', status: 'Active' },
+  { id: 'QB-2614', name: 'Solar DC 4mm² Q4', productId: 'prod-solar4', type: 'QR', quantity: 1500, redeemed: 412, cash: 220, xp: 110, created: 'Nov 10, 2026', expiry: 'Dec 31, 2027', status: 'Active' },
+  { id: 'QB-2615', name: 'Dec 2026, 7/.036', productId: 'prod-7036', type: 'Scratch', quantity: 6000, redeemed: 0, cash: 150, xp: 75, created: 'Nov 28, 2026', expiry: 'Nov 30, 2027', status: 'Draft' },
+  { id: 'QB-2609', name: 'Oct 2026, 7/.064 feeder (print fault)', productId: 'prod-7064', type: 'QR', quantity: 800, redeemed: 96, cash: 240, xp: 115, created: 'Oct 12, 2026', expiry: 'Oct 31, 2027', status: 'Damaged' },
+];
+
+// "Asal ki Pehchan Krn": registry of genuine coil serials the app checks against.
+export const coilSerials = [
+  { id: 'CS-01', serial: 'UCIL-2026-7029-4812', productId: 'prod-7029', batch: 'QB-2611', manufactured: 'Oct 28, 2026', status: 'Genuine' },
+  { id: 'CS-02', serial: 'UCIL-2026-SOLR-9921', productId: 'prod-solar4', batch: 'QB-2614', manufactured: 'Nov 06, 2026', status: 'Genuine' },
+  { id: 'CS-03', serial: 'UCIL-2026-3029-1177', productId: 'prod-3029', batch: 'QB-2612', manufactured: 'Oct 30, 2026', status: 'Genuine' },
+  { id: 'CS-04', serial: 'UCIL-2026-7044-9120', productId: 'prod-7044', batch: 'QB-2613', manufactured: 'Nov 02, 2026', status: 'Genuine' },
+  { id: 'CS-05', serial: 'FAKE-COIL-0000', productId: '', batch: '', manufactured: '', status: 'Counterfeit' },
 ];
 
 export const coilChecks = [
-  { id: 'CV-7710', serial: 'UC2611-0049821', productId: 'P-001', electricianId: 'U-10482', city: 'Lahore', date: 'Nov 30, 2026 10:38', result: 'Genuine', reported: false, note: '' },
-  { id: 'CV-7709', serial: 'UC2612-0031177', productId: 'P-002', electricianId: 'U-10479', city: 'Karachi', date: 'Nov 30, 2026 10:12', result: 'Genuine', reported: false, note: '' },
-  { id: 'CV-7708', serial: 'UC2613-0099120', productId: 'P-003', electricianId: 'U-10468', city: 'Faisalabad', date: 'Nov 30, 2026 09:47', result: 'Suspicious', reported: true, note: 'Print quality on coil label looks different', reportStatus: 'Open' },
-  { id: 'CV-7707', serial: 'UX9981-0000001', productId: '', electricianId: 'U-10441', city: 'Rawalpindi', date: 'Nov 29, 2026 16:20', result: 'Invalid', reported: true, note: 'Serial not found — purchased from roadside seller', reportStatus: 'Investigating' },
-  { id: 'CV-7706', serial: 'UC2611-0049822', productId: 'P-001', electricianId: 'U-10399', city: 'Lahore', date: 'Nov 29, 2026 14:05', result: 'Genuine', reported: false, note: '' },
-  { id: 'CV-7705', serial: 'UC2614-0002201', productId: 'P-004', electricianId: 'U-10473', city: 'Islamabad', date: 'Nov 29, 2026 11:31', result: 'Genuine', reported: false, note: '' },
-  { id: 'CV-7704', serial: 'UC2611-0049821', productId: 'P-001', electricianId: 'U-10385', city: 'Karachi', date: 'Nov 28, 2026 18:02', result: 'Suspicious', reported: false, note: 'Serial previously verified in another city' },
-  { id: 'CV-7703', serial: 'UC0000-1234567', productId: '', electricianId: 'U-10418', city: 'Peshawar', date: 'Nov 27, 2026 12:44', result: 'Invalid', reported: true, note: 'Fake coil found at local market', reportStatus: 'Resolved' },
+  { id: 'CV-7710', serial: 'UCIL-2026-7029-4812', productId: 'prod-7029', electricianId: 'U-10482', city: 'Lahore', date: 'Nov 30, 2026 10:38', result: 'Genuine', reported: false, note: '' },
+  { id: 'CV-7709', serial: 'UCIL-2026-3029-1177', productId: 'prod-3029', electricianId: 'U-10479', city: 'Karachi', date: 'Nov 30, 2026 10:12', result: 'Genuine', reported: false, note: '' },
+  { id: 'CV-7708', serial: 'UCIL-2025-7044-0091', productId: '', electricianId: 'U-10468', city: 'Faisalabad', date: 'Nov 30, 2026 09:47', result: 'Unrecognized', reported: true, note: 'Print quality on coil label looks different', reportStatus: 'Open' },
+  { id: 'CV-7707', serial: 'FAKE-COIL-0000', productId: '', electricianId: 'U-10441', city: 'Rawalpindi', date: 'Nov 29, 2026 16:20', result: 'Unrecognized', reported: true, note: 'Serial not found, purchased from roadside seller', reportStatus: 'Investigating' },
+  { id: 'CV-7706', serial: 'UCIL-2026-SOLR-9921', productId: 'prod-solar4', electricianId: 'U-10399', city: 'Lahore', date: 'Nov 29, 2026 14:05', result: 'Genuine', reported: false, note: '' },
+  { id: 'CV-7705', serial: 'UCIL-2026-7044-9120', productId: 'prod-7044', electricianId: 'U-10473', city: 'Islamabad', date: 'Nov 29, 2026 11:31', result: 'Genuine', reported: false, note: '' },
+  { id: 'CV-7703', serial: 'UCIL-0000-1234-5678', productId: '', electricianId: 'U-10418', city: 'Peshawar', date: 'Nov 27, 2026 12:44', result: 'Unrecognized', reported: true, note: 'Fake coil found at local market', reportStatus: 'Resolved', resolution: 'Shop reported to brand protection team' },
 ];
 
+// Scan outcomes match the app: Credited (success), Duplicate, Invalid, Damaged, Ineligible, Pending review, Suspicious, Rate limited.
 export const rewardScans = [
-  { id: 'RS-98312', code: 'QR-983124-A7F2', method: 'QR', electricianId: 'U-10482', productId: 'P-001', batchId: 'QB-2611', city: 'Lahore', date: 'Nov 30, 2026 10:42', cash: 25, xp: 50, status: 'Credited', review: '' },
-  { id: 'RS-98311', code: 'SC-4471-9921', method: 'Scratch code', electricianId: 'U-10479', productId: 'P-002', batchId: 'QB-2612', city: 'Karachi', date: 'Nov 30, 2026 10:18', cash: 40, xp: 80, status: 'Credited', review: '' },
-  { id: 'RS-98310', code: 'QR-983115-C2D9', method: 'QR', electricianId: 'U-10473', productId: 'P-003', batchId: 'QB-2613', city: 'Islamabad', date: 'Nov 30, 2026 09:54', cash: 60, xp: 120, status: 'Suspicious', review: 'Pending review', reason: '14 scans within 10 minutes' },
-  { id: 'RS-98309', code: 'QR-983109-D8A3', method: 'QR', electricianId: 'U-10468', productId: 'P-004', batchId: 'QB-2614', city: 'Faisalabad', date: 'Nov 30, 2026 09:31', cash: 0, xp: 0, status: 'Duplicate', review: '', reason: 'Code already redeemed by U-10441' },
-  { id: 'RS-98308', code: 'SC-0000-1111', method: 'Scratch code', electricianId: 'U-10455', productId: '', batchId: '', city: 'Multan', date: 'Nov 30, 2026 09:05', cash: 0, xp: 0, status: 'Invalid', review: '', reason: 'Code does not exist' },
-  { id: 'RS-98307', code: 'SC-7712-30??', method: 'Scratch code', electricianId: 'U-10441', productId: 'P-001', batchId: 'QB-2611', city: 'Rawalpindi', date: 'Nov 29, 2026 16:46', cash: 25, xp: 50, status: 'Damaged', review: 'Pending review', reason: 'Last two digits unreadable — photo attached' },
-  { id: 'RS-98306', code: 'QR-983087-G3D8', method: 'QR', electricianId: 'U-10432', productId: 'P-002', batchId: 'QB-2612', city: 'Gujranwala', date: 'Nov 29, 2026 15:22', cash: 40, xp: 80, status: 'Credited', review: '' },
-  { id: 'RS-98305', code: 'QR-983073-H6A2', method: 'QR', electricianId: 'U-10418', productId: 'P-003', batchId: 'QB-2613', city: 'Peshawar', date: 'Nov 29, 2026 13:08', cash: 60, xp: 120, status: 'Credited', review: '' },
-  { id: 'RS-98304', code: 'QR-982990-K1L4', method: 'QR', electricianId: 'U-10399', productId: 'P-006', batchId: '', city: 'Lahore', date: 'Nov 29, 2026 11:50', cash: 0, xp: 0, status: 'Ineligible', review: 'Pending review', reason: 'Product not eligible for rewards' },
-  { id: 'RS-98303', code: 'SC-5520-1874', method: 'Scratch code', electricianId: 'U-10385', productId: 'P-005', batchId: 'QB-2615', city: 'Karachi', date: 'Nov 28, 2026 17:12', cash: 20, xp: 40, status: 'Credited', review: '' },
-  { id: 'RS-98302', code: 'QR-982871-M9P2', method: 'QR', electricianId: 'U-10482', productId: 'P-002', batchId: 'QB-2612', city: 'Lahore', date: 'Nov 28, 2026 12:03', cash: 40, xp: 80, status: 'Credited', review: '' },
+  { id: 'RS-98312', code: 'UCIL-2026-7029-8841', method: 'QR', electricianId: 'U-10482', productId: 'prod-7029', batchId: 'QB-2611', city: 'Lahore', date: 'Nov 30, 2026 10:42', cash: 120, xp: 60, status: 'Credited', review: '' },
+  { id: 'RS-98311', code: 'SCR-3029-884210', method: 'Scratch', electricianId: 'U-10479', productId: 'prod-3029', batchId: 'QB-2612', city: 'Karachi', date: 'Nov 30, 2026 10:18', cash: 100, xp: 50, status: 'Credited', review: '' },
+  { id: 'RS-98310', code: 'UCIL-2026-FLAG-4444', method: 'QR', electricianId: 'U-10473', productId: 'prod-7044', batchId: 'QB-2613', city: 'Islamabad', date: 'Nov 30, 2026 09:54', cash: 180, xp: 90, status: 'Suspicious', review: 'Pending review', reason: '14 scans within 10 minutes' },
+  { id: 'RS-98309', code: 'UCIL-2026-DUP-0001', method: 'QR', electricianId: 'U-10468', productId: 'prod-solar4', batchId: 'QB-2614', city: 'Faisalabad', date: 'Nov 30, 2026 09:31', cash: 0, xp: 0, status: 'Duplicate', review: '', reason: 'Code already redeemed by U-10441' },
+  { id: 'RS-98308', code: 'SCR-0000-111111', method: 'Scratch', electricianId: 'U-10455', productId: '', batchId: '', city: 'Multan', date: 'Nov 30, 2026 09:05', cash: 0, xp: 0, status: 'Invalid', review: '', reason: 'Code does not exist' },
+  { id: 'RS-98307', code: 'UCIL-2026-PEND-3333', method: 'QR', electricianId: 'U-10441', productId: 'prod-7029', batchId: 'QB-2611', city: 'Rawalpindi', date: 'Nov 29, 2026 16:46', cash: 120, xp: 60, status: 'Pending review', review: 'Pending review', reason: 'Code held for manual review; reward shown as pending in the app', ledgerId: 'TX-50122' },
+  { id: 'RS-98306', code: 'UCIL-2026-DMG-9999', method: 'QR', electricianId: 'U-10432', productId: 'prod-7064', batchId: 'QB-2609', city: 'Gujranwala', date: 'Nov 29, 2026 15:22', cash: 240, xp: 115, status: 'Damaged', review: 'Pending review', reason: 'Code from a batch with a print fault' },
+  { id: 'RS-98305', code: 'SCR-7044-910432', method: 'Scratch', electricianId: 'U-10418', productId: 'prod-7044', batchId: 'QB-2613', city: 'Peshawar', date: 'Nov 29, 2026 13:08', cash: 180, xp: 90, status: 'Credited', review: '' },
+  { id: 'RS-98304', code: 'UCIL-2026-INEL-2222', method: 'QR', electricianId: 'U-10399', productId: 'prod-flex40', batchId: '', city: 'Lahore', date: 'Nov 29, 2026 11:50', cash: 0, xp: 0, status: 'Ineligible', review: '', reason: 'Product not eligible for rewards' },
+  { id: 'RS-98303', code: 'UCIL-2026-LIMIT-0000', method: 'QR', electricianId: 'U-10385', productId: '', batchId: '', city: 'Karachi', date: 'Nov 28, 2026 17:12', cash: 0, xp: 0, status: 'Rate limited', review: '', reason: 'More than 15 scans in 60 seconds' },
+  { id: 'RS-98302', code: 'UCIL-2026-SOLR-2210', method: 'QR', electricianId: 'U-10482', productId: 'prod-solar4', batchId: 'QB-2614', city: 'Lahore', date: 'Nov 28, 2026 12:03', cash: 220, xp: 110, status: 'Credited', review: '' },
 ];
 
+export const BANKS = ['JazzCash', 'Easypaisa', 'Meezan Bank', 'HBL (Habib Bank Limited)', 'UBL (United Bank Limited)', 'MCB Bank', 'Allied Bank (ABL)', 'Bank Alfalah', 'Faysal Bank', 'Askari Bank', 'National Bank of Pakistan (NBP)', 'Bank Al Habib', 'Standard Chartered Pakistan', 'JS Bank', 'BankIslami', 'HabibMetro Bank', 'SadaPay / NayaPay', 'Other Bank'];
+
+// Payout method in the app is always "Bank Account" (JazzCash / Easypaisa are entered as banks).
+// The app reserves the amount as a pending ledger debit when the request is submitted.
 export const withdrawals = [
-  { id: 'W-8801', electricianId: 'U-10482', amount: 5000, method: 'JazzCash', accountTitle: 'Muhammad Ahsan', account: '0300 8124410', date: 'Nov 30, 2026 09:42', status: 'Pending', reference: '', history: [{ status: 'Requested', date: 'Nov 30, 2026 09:42', by: 'Electrician' }] },
-  { id: 'W-8798', electricianId: 'U-10479', amount: 3500, method: 'EasyPaisa', accountTitle: 'Bilal Ahmed', account: '0321 6670932', date: 'Nov 30, 2026 08:16', status: 'Pending', reference: '', history: [{ status: 'Requested', date: 'Nov 30, 2026 08:16', by: 'Electrician' }] },
-  { id: 'W-8792', electricianId: 'U-10473', amount: 12000, method: 'Bank transfer', bank: 'Meezan Bank', accountTitle: 'Usman Tariq', account: 'PK36 MEZN 0001 2345 6789 0123', date: 'Nov 29, 2026 18:20', status: 'On Hold', reference: '', history: [{ status: 'Requested', date: 'Nov 29, 2026 18:20', by: 'Electrician' }, { status: 'On Hold', date: 'Nov 29, 2026 19:02', by: 'Sarah Ahmed', note: 'Verify bank account title' }] },
-  { id: 'W-8790', electricianId: 'U-10441', amount: 4000, method: 'JazzCash', accountTitle: 'Saqib Hussain', account: '0312 7059821', date: 'Nov 29, 2026 12:10', status: 'Processing', reference: '', history: [{ status: 'Requested', date: 'Nov 29, 2026 12:10', by: 'Electrician' }, { status: 'Approved', date: 'Nov 29, 2026 14:00', by: 'Sarah Ahmed' }, { status: 'Processing', date: 'Nov 29, 2026 15:30', by: 'Sarah Ahmed' }] },
-  { id: 'W-8784', electricianId: 'U-10468', amount: 1500, method: 'JazzCash', accountTitle: 'Hassan Raza', account: '0301 9240184', date: 'Nov 28, 2026 10:05', status: 'Paid', reference: 'JC-77120934', history: [{ status: 'Requested', date: 'Nov 28, 2026 10:05', by: 'Electrician' }, { status: 'Approved', date: 'Nov 28, 2026 11:00', by: 'Sarah Ahmed' }, { status: 'Paid', date: 'Nov 28, 2026 16:40', by: 'Sarah Ahmed', note: 'Ref JC-77120934' }] },
-  { id: 'W-8779', electricianId: 'U-10455', amount: 5000, method: 'EasyPaisa', accountTitle: 'K. Iqbal', account: '0345 2086651', date: 'Nov 27, 2026 09:30', status: 'Rejected', reference: '', history: [{ status: 'Requested', date: 'Nov 27, 2026 09:30', by: 'Electrician' }, { status: 'Rejected', date: 'Nov 27, 2026 12:15', by: 'Sarah Ahmed', note: 'Account blocked for suspicious scans' }] },
+  { id: 'WDR-8801', electricianId: 'U-10482', amount: 5000, fee: 0, bankName: 'JazzCash', accountTitle: 'Muhammad Ahsan', accountNumber: '03008124410', date: 'Nov 30, 2026 09:42', status: 'Pending review', reference: '', txId: 'TX-50130', history: [{ status: 'Requested', date: 'Nov 30, 2026 09:42', by: 'Electrician' }] },
+  { id: 'WDR-8798', electricianId: 'U-10479', amount: 3500, fee: 0, bankName: 'Easypaisa', accountTitle: 'Bilal Ahmed', accountNumber: '03216670932', date: 'Nov 30, 2026 08:16', status: 'Pending review', reference: '', txId: 'TX-50129', history: [{ status: 'Requested', date: 'Nov 30, 2026 08:16', by: 'Electrician' }] },
+  { id: 'WDR-8792', electricianId: 'U-10473', amount: 12000, fee: 0, bankName: 'Meezan Bank', accountTitle: 'Usman Tariq', accountNumber: 'PK36 MEZN 0001 2345 6789 0123', date: 'Nov 29, 2026 18:20', status: 'On Hold', reference: '', txId: 'TX-50128', history: [{ status: 'Requested', date: 'Nov 29, 2026 18:20', by: 'Electrician' }, { status: 'On Hold', date: 'Nov 29, 2026 19:02', by: 'Sarah Ahmed', note: 'Verify bank account title' }] },
+  { id: 'WDR-8790', electricianId: 'U-10441', amount: 4000, fee: 0, bankName: 'HBL (Habib Bank Limited)', accountTitle: 'Saqib Hussain', accountNumber: 'PK12 HABB 0000 1111 2222 3333', date: 'Nov 29, 2026 12:10', status: 'Processing', reference: '', txId: 'TX-50118', history: [{ status: 'Requested', date: 'Nov 29, 2026 12:10', by: 'Electrician' }, { status: 'Approved', date: 'Nov 29, 2026 14:00', by: 'Sarah Ahmed' }, { status: 'Processing', date: 'Nov 29, 2026 15:30', by: 'Sarah Ahmed' }] },
+  { id: 'WDR-8784', electricianId: 'U-10468', amount: 1500, fee: 0, bankName: 'JazzCash', accountTitle: 'Hassan Raza', accountNumber: '03019240184', date: 'Nov 28, 2026 10:05', status: 'Paid', reference: 'JC-77120934', txId: 'TX-50116', history: [{ status: 'Requested', date: 'Nov 28, 2026 10:05', by: 'Electrician' }, { status: 'Approved', date: 'Nov 28, 2026 11:00', by: 'Sarah Ahmed' }, { status: 'Paid', date: 'Nov 28, 2026 16:40', by: 'Sarah Ahmed', note: 'Ref JC-77120934' }] },
+  { id: 'WDR-8779', electricianId: 'U-10455', amount: 5000, fee: 0, bankName: 'Easypaisa', accountTitle: 'K. Iqbal', accountNumber: '03452086651', date: 'Nov 27, 2026 09:30', status: 'Rejected', reference: '', txId: 'TX-50110', history: [{ status: 'Requested', date: 'Nov 27, 2026 09:30', by: 'Electrician' }, { status: 'Rejected', date: 'Nov 27, 2026 12:15', by: 'Sarah Ahmed', note: 'Account blocked for suspicious scans. Amount returned to wallet.' }] },
 ];
 
+// Ledger types and statuses match the app's WalletTransaction (plus admin-only manual credit / debit).
+// Balance rule (same as the app): Completed entries count; Pending debits are reserved; Pending credits show as pending balance; Failed entries don't count.
 export const ledger = [
-  { id: 'TX-50121', electricianId: 'U-10482', date: 'Nov 30, 2026 10:42', type: 'Scan reward', amount: 25, reference: 'RS-98312', note: '', by: 'System' },
-  { id: 'TX-50120', electricianId: 'U-10479', date: 'Nov 30, 2026 10:18', type: 'Scan reward', amount: 40, reference: 'RS-98311', note: '', by: 'System' },
-  { id: 'TX-50119', electricianId: 'U-10432', date: 'Nov 29, 2026 15:22', type: 'Scan reward', amount: 40, reference: 'RS-98306', note: '', by: 'System' },
-  { id: 'TX-50118', electricianId: 'U-10441', date: 'Nov 29, 2026 14:00', type: 'Withdrawal', amount: -4000, reference: 'W-8790', note: 'Held for payout', by: 'Sarah Ahmed' },
-  { id: 'TX-50117', electricianId: 'U-10479', date: 'Nov 29, 2026 10:00', type: 'Mission reward', amount: 250, reference: 'M-201', note: 'Scan & Earn completed', by: 'System' },
-  { id: 'TX-50116', electricianId: 'U-10468', date: 'Nov 28, 2026 11:00', type: 'Withdrawal', amount: -1500, reference: 'W-8784', note: '', by: 'Sarah Ahmed' },
-  { id: 'TX-50115', electricianId: 'U-10473', date: 'Nov 27, 2026 18:00', type: 'Referral reward', amount: 500, reference: 'RF-10473', note: '', by: 'System' },
-  { id: 'TX-50114', electricianId: 'U-10399', date: 'Nov 27, 2026 12:30', type: 'Manual credit', amount: 200, reference: 'ADJ-0012', note: 'Compensation for damaged scratch code', by: 'Sarah Ahmed' },
-  { id: 'TX-50113', electricianId: 'U-10455', date: 'Nov 26, 2026 16:10', type: 'Manual debit', amount: -300, reference: 'ADJ-0011', note: 'Reversal of duplicate scan credit', by: 'Sarah Ahmed' },
-  { id: 'TX-50112', electricianId: 'U-10482', date: 'Nov 25, 2026 09:00', type: 'Campaign reward', amount: 1000, reference: 'C-301', note: 'Winter Wiring tier reward', by: 'System' },
+  { id: 'TX-50130', electricianId: 'U-10482', date: 'Nov 30, 2026 09:42', type: 'Withdrawal', amount: -5000, status: 'Pending', reference: 'WDR-8801', note: 'JazzCash, reserved on request', by: 'Electrician' },
+  { id: 'TX-50129', electricianId: 'U-10479', date: 'Nov 30, 2026 08:16', type: 'Withdrawal', amount: -3500, status: 'Pending', reference: 'WDR-8798', note: 'Easypaisa, reserved on request', by: 'Electrician' },
+  { id: 'TX-50128', electricianId: 'U-10473', date: 'Nov 29, 2026 18:20', type: 'Withdrawal', amount: -12000, status: 'Pending', reference: 'WDR-8792', note: 'Meezan Bank, reserved on request', by: 'Electrician' },
+  { id: 'TX-50127', electricianId: 'U-10482', date: 'Nov 30, 2026 10:42', type: 'QR reward', amount: 120, status: 'Completed', reference: 'RS-98312', note: 'UCIL 7/.029 PVC Copper Coil', by: 'System' },
+  { id: 'TX-50126', electricianId: 'U-10479', date: 'Nov 30, 2026 10:18', type: 'Scratch reward', amount: 100, status: 'Completed', reference: 'RS-98311', note: 'UCIL 3/.029 PVC Insulated Wire', by: 'System' },
+  { id: 'TX-50122', electricianId: 'U-10441', date: 'Nov 29, 2026 16:46', type: 'QR reward', amount: 120, status: 'Pending', reference: 'RS-98307', note: 'Held for manual review', by: 'System' },
+  { id: 'TX-50121', electricianId: 'U-10418', date: 'Nov 29, 2026 13:08', type: 'Scratch reward', amount: 180, status: 'Completed', reference: 'RS-98305', note: 'UCIL 7/.044 AC & Sub-Main Cable', by: 'System' },
+  { id: 'TX-50118', electricianId: 'U-10441', date: 'Nov 29, 2026 12:10', type: 'Withdrawal', amount: -4000, status: 'Pending', reference: 'WDR-8790', note: 'HBL, approved, payout in progress', by: 'Electrician' },
+  { id: 'TX-50117', electricianId: 'U-10479', date: 'Nov 29, 2026 10:00', type: 'Mission bonus', amount: 250, status: 'Completed', reference: 'mis-weekly-5', note: 'Verify 5 UCIL coils this week', by: 'System' },
+  { id: 'TX-50116', electricianId: 'U-10468', date: 'Nov 28, 2026 10:05', type: 'Withdrawal', amount: -1500, status: 'Completed', reference: 'WDR-8784', note: 'JazzCash, paid', by: 'Electrician' },
+  { id: 'TX-50115', electricianId: 'U-10473', date: 'Nov 27, 2026 18:00', type: 'Referral bonus', amount: 150, status: 'Completed', reference: 'RF-10473', note: 'Referred Hassan Raza', by: 'System' },
+  { id: 'TX-50114', electricianId: 'U-10399', date: 'Nov 27, 2026 12:30', type: 'Manual credit', amount: 200, status: 'Completed', reference: 'ADJ-0012', note: 'Compensation for damaged scratch code', by: 'Sarah Ahmed' },
+  { id: 'TX-50113', electricianId: 'U-10455', date: 'Nov 26, 2026 16:10', type: 'Manual debit', amount: -300, status: 'Completed', reference: 'ADJ-0011', note: 'Reversal of duplicate scan credit', by: 'Sarah Ahmed' },
+  { id: 'TX-50112', electricianId: 'U-10482', date: 'Nov 25, 2026 09:00', type: 'Campaign bonus', amount: 15000, status: 'Completed', reference: 'camp-ride-to-win', note: 'October draw, 3rd Tier cash bonus', by: 'Sarah Ahmed' },
+  { id: 'TX-50110', electricianId: 'U-10455', date: 'Nov 27, 2026 09:30', type: 'Withdrawal', amount: -5000, status: 'Failed', reference: 'WDR-8779', note: 'Rejected, amount returned to wallet', by: 'Electrician' },
 ];
 
+// The app's 6 rank tiers.
 export const rankLevels = [
-  { id: 'RK-01', name: 'Starter', minXp: 0, perks: 'Basic scan rewards', status: 'Active' },
-  { id: 'RK-02', name: 'Bronze', minXp: 1000, perks: '+5% scan XP', status: 'Active' },
-  { id: 'RK-03', name: 'Silver', minXp: 5000, perks: '+10% scan XP, monthly mission access', status: 'Active' },
-  { id: 'RK-04', name: 'Gold', minXp: 10000, perks: '+15% scan XP, priority withdrawals', status: 'Active' },
-  { id: 'RK-05', name: 'Platinum', minXp: 18000, perks: '+20% scan XP, Ride to Win bonus entries', status: 'Active' },
+  { id: 'starter', name: 'Starter Ustaad', urduName: 'اسٹارٹر استاد', minXp: 0, perks: 'Cash rewards on every verified coil', status: 'Active' },
+  { id: 'bronze', name: 'Bronze Ustaad', urduName: 'برونز استاد', minXp: 250, perks: 'Access to weekly missions', status: 'Active' },
+  { id: 'silver', name: 'Silver Ustaad', urduName: 'سلور استاد', minXp: 700, perks: 'Campaign lucky-draw eligibility', status: 'Active' },
+  { id: 'gold', name: 'Gold Ustaad', urduName: 'گولڈ استاد', minXp: 1500, perks: 'Priority withdrawal review', status: 'Active' },
+  { id: 'platinum', name: 'Platinum Ustaad', urduName: 'پلاٹینم استاد', minXp: 3000, perks: 'Exclusive toolkit draws', status: 'Active' },
+  { id: 'elite', name: 'Elite Ustaad', urduName: 'ایلیٹ استاد', minXp: 5500, perks: 'Elite badge and top-tier campaign prizes', status: 'Active' },
 ];
 
-export const xpRules = [
-  { id: 'XR-01', activity: 'Reward QR / scratch scan', xp: 50, limit: '20 per day', status: 'Active' },
-  { id: 'XR-02', activity: 'Coil authenticity check', xp: 10, limit: '10 per day', status: 'Active' },
-  { id: 'XR-03', activity: 'Mission completed', xp: 200, limit: 'Per mission', status: 'Active' },
-  { id: 'XR-04', activity: 'Successful referral', xp: 500, limit: '10 per month', status: 'Active' },
-  { id: 'XR-05', activity: 'Profile completion', xp: 150, limit: 'Once', status: 'Active' },
-];
-
+// The app's 8 badges. Metric decides how progress is measured; holders are calculated live.
 export const badges = [
-  { id: 'B-01', name: 'First Scan', criteria: 'Complete the first reward scan', holders: 1892, icon: '✦', status: 'Active' },
-  { id: 'B-02', name: 'Scan Streak', criteria: 'Scan products 7 days in a row', holders: 423, icon: '⚡', status: 'Active' },
-  { id: 'B-03', name: 'Community Builder', criteria: 'Refer 5 active electricians', holders: 218, icon: '♧', status: 'Active' },
-  { id: 'B-04', name: 'Genuine Guardian', criteria: 'Report a verified fake coil', holders: 37, icon: '◆', status: 'Active' },
-  { id: 'B-05', name: 'Early Bird', criteria: 'Joined during launch month', holders: 1200, icon: '✹', status: 'Inactive' },
+  { id: 'first-scan', name: 'First Scan', urduName: 'پہلا اسکین', description: 'Verify your first UCIL coil', category: 'Scan', metric: 'verifiedScans', target: 1, status: 'Active' },
+  { id: 'ucil-starter', name: 'UCIL Starter', urduName: 'یو سی آئی ایل اسٹارٹر', description: 'Verify 5 UCIL coils', category: 'Scan', metric: 'verifiedScans', target: 5, status: 'Active' },
+  { id: 'cash-earner', name: 'Cash Earner', urduName: 'کیش کمانے والا', description: 'Earn PKR 2,000 in lifetime rewards', category: 'Earnings', metric: 'lifetime', target: 2000, status: 'Active' },
+  { id: 'consistent-ustaad', name: 'Consistent Ustaad', urduName: 'مستقل استاد', description: 'Keep verifying coils regularly (app copy: 7-day streak)', category: 'Safety', metric: 'verifiedScans', target: 10, status: 'Active' },
+  { id: 'rising-star', name: 'Rising Star', urduName: 'ابھرتا ستارہ', description: 'Reach 700 XP', category: 'Elite', metric: 'xp', target: 700, status: 'Active' },
+  { id: 'city-champion', name: 'City Champion', urduName: 'شہر کا چیمپئن', description: 'Be among the top electricians in your city (app checks 1,500 XP)', category: 'Elite', metric: 'xp', target: 1500, status: 'Active' },
+  { id: 'referral-hero', name: 'Referral Hero', urduName: 'ریفرل ہیرو', description: 'Get 3 referred electricians credited', category: 'Community', metric: 'creditedReferrals', target: 3, status: 'Active' },
+  { id: 'ucil-elite', name: 'UCIL Elite', urduName: 'یو سی آئی ایل ایلیٹ', description: 'Reach Elite Ustaad (5,500 XP)', category: 'Elite', metric: 'xp', target: 5500, status: 'Active' },
 ];
 
 export const xpHistory = [
-  { id: 'XP-9846', electricianId: 'U-10482', activity: 'Reward QR / scratch scan', xp: 50, date: 'Nov 30, 2026 10:42', reference: 'RS-98312' },
-  { id: 'XP-9845', electricianId: 'U-10479', activity: 'Reward QR / scratch scan', xp: 80, date: 'Nov 30, 2026 10:18', reference: 'RS-98311' },
-  { id: 'XP-9844', electricianId: 'U-10482', activity: 'Coil authenticity check', xp: 10, date: 'Nov 30, 2026 10:38', reference: 'CV-7710' },
-  { id: 'XP-9843', electricianId: 'U-10479', activity: 'Mission completed', xp: 500, date: 'Nov 29, 2026 10:00', reference: 'M-201' },
-  { id: 'XP-9842', electricianId: 'U-10473', activity: 'Successful referral', xp: 500, date: 'Nov 27, 2026 18:00', reference: 'RF-10473' },
-  { id: 'XP-9841', electricianId: 'U-10399', activity: 'Manual adjustment', xp: 100, date: 'Nov 27, 2026 12:30', reference: 'ADJ-0012' },
+  { id: 'XP-9846', electricianId: 'U-10482', activity: 'QR scan', xp: 60, date: 'Nov 30, 2026 10:42', reference: 'RS-98312' },
+  { id: 'XP-9845', electricianId: 'U-10479', activity: 'Scratch scan', xp: 50, date: 'Nov 30, 2026 10:18', reference: 'RS-98311' },
+  { id: 'XP-9844', electricianId: 'U-10418', activity: 'Scratch scan', xp: 90, date: 'Nov 29, 2026 13:08', reference: 'RS-98305' },
+  { id: 'XP-9843', electricianId: 'U-10479', activity: 'Mission completed', xp: 150, date: 'Nov 29, 2026 10:00', reference: 'mis-weekly-5' },
+  { id: 'XP-9842', electricianId: 'U-10473', activity: 'Successful referral', xp: 80, date: 'Nov 27, 2026 18:00', reference: 'RF-10473' },
+  { id: 'XP-9841', electricianId: 'U-10399', activity: 'Manual adjustment', xp: 50, date: 'Nov 27, 2026 12:30', reference: 'ADMIN', note: 'Damaged code compensation' },
 ];
 
+// The app's missions. "tracks" is what increases progress in the app; "action" is where the mission button takes the electrician.
 export const missions = [
-  { id: 'M-201', title: 'Scan & Earn', type: 'Scan', target: 10, description: 'Scan 10 UCIL products this month', cash: 250, xp: 500, start: 'Nov 01, 2026', end: 'Nov 30, 2026', status: 'Active' },
-  { id: 'M-202', title: 'Refer a Ustaad', type: 'Referral', target: 3, description: 'Refer 3 electricians who complete their first scan', cash: 500, xp: 1000, start: 'Nov 01, 2026', end: 'Dec 15, 2026', status: 'Active' },
-  { id: 'M-203', title: 'Complete Your Profile', type: 'Profile', target: 1, description: 'Add CNIC, city and payout details', cash: 100, xp: 200, start: 'Oct 15, 2026', end: 'Dec 31, 2026', status: 'Active' },
-  { id: 'M-204', title: 'Genuine Check Week', type: 'Coil verification', target: 5, description: 'Verify 5 coils for authenticity', cash: 150, xp: 300, start: 'Dec 01, 2026', end: 'Dec 07, 2026', status: 'Draft' },
-  { id: 'M-199', title: 'October Scan Sprint', type: 'Scan', target: 15, description: 'Scan 15 products in October', cash: 300, xp: 600, start: 'Oct 01, 2026', end: 'Oct 31, 2026', status: 'Completed' },
+  { id: 'mis-weekly-5', title: 'Verify 5 UCIL coils this week', urduTitle: 'اس ہفتے 5 یو سی آئی ایل کوائل ویریفائی کریں', description: 'Scan QR or scratch codes on 5 genuine UCIL coils.', category: 'scan', tracks: 'Verified scans (QR + scratch)', target: 5, cash: 250, xp: 150, start: 'Nov 30, 2026', end: 'Dec 06, 2026', action: 'Scan', status: 'Active' },
+  { id: 'mis-scratch-3', title: 'Verify 3 Scratch Codes', urduTitle: '3 اسکریچ کوڈ ویریفائی کریں', description: 'Redeem 3 scratch codes from UCIL coil packs.', category: 'scan', tracks: 'Scratch code scans', target: 3, cash: 150, xp: 90, start: 'Nov 01, 2026', end: 'Dec 15, 2026', action: 'Scan', status: 'Active' },
+  { id: 'mis-calc-estimate', title: 'Save 2 Cable Cost Estimates', urduTitle: '2 کیبل لاگت کے تخمینے محفوظ کریں', description: 'Use the Cable Calculator and save 2 estimates.', category: 'tool', tracks: 'Saved estimates', target: 2, cash: 100, xp: 60, start: 'Nov 01, 2026', end: 'Dec 31, 2026', action: 'Cable Calculator', status: 'Active' },
+  { id: 'mis-referral-2', title: 'Refer 2 active electricians', urduTitle: '2 فعال الیکٹریشن ریفر کریں', description: 'Invite 2 electricians who complete their first verified scan.', category: 'referral', tracks: 'Credited referrals', target: 2, cash: 300, xp: 180, start: 'Nov 01, 2026', end: 'Dec 31, 2026', action: 'Refer & Earn', status: 'Active' },
+  { id: 'mis-ramadan-expired', title: 'Ramadan Scan Streak', urduTitle: 'رمضان اسکین اسٹریک', description: 'Scan a UCIL coil every day for 7 days during Ramadan.', category: 'streak', tracks: 'Daily scan streak', target: 7, cash: 200, xp: 120, start: 'Mar 01, 2026', end: 'Mar 30, 2026', action: 'Scan', status: 'Expired' },
 ];
 
+// Mission progress per electrician. In the app the electrician taps "Claim"; the reward is credited then, not by the admin.
 export const missionParticipants = [
-  { id: 'MP-01', missionId: 'M-201', electricianId: 'U-10482', progress: 8, status: 'In Progress', joined: 'Nov 02, 2026', reward: 'Pending' },
-  { id: 'MP-02', missionId: 'M-201', electricianId: 'U-10479', progress: 10, status: 'Completed', joined: 'Nov 03, 2026', reward: 'Credited' },
-  { id: 'MP-03', missionId: 'M-201', electricianId: 'U-10441', progress: 6, status: 'In Progress', joined: 'Nov 04, 2026', reward: 'Pending' },
-  { id: 'MP-04', missionId: 'M-202', electricianId: 'U-10473', progress: 2, status: 'In Progress', joined: 'Nov 05, 2026', reward: 'Pending' },
-  { id: 'MP-05', missionId: 'M-203', electricianId: 'U-10468', progress: 1, status: 'Completed', joined: 'Nov 06, 2026', reward: 'Credited' },
-  { id: 'MP-06', missionId: 'M-203', electricianId: 'U-10385', progress: 0, status: 'In Progress', joined: 'Nov 08, 2026', reward: 'Pending' },
-  { id: 'MP-07', missionId: 'M-199', electricianId: 'U-10399', progress: 15, status: 'Completed', joined: 'Oct 02, 2026', reward: 'Credited' },
+  { id: 'MP-01', missionId: 'mis-weekly-5', electricianId: 'U-10482', progress: 4, status: 'In progress', joined: 'Nov 30, 2026' },
+  { id: 'MP-02', missionId: 'mis-weekly-5', electricianId: 'U-10479', progress: 5, status: 'Claimed', joined: 'Nov 30, 2026', claimedAt: 'Nov 29, 2026 10:00' },
+  { id: 'MP-03', missionId: 'mis-weekly-5', electricianId: 'U-10441', progress: 5, status: 'Completed', joined: 'Nov 30, 2026' },
+  { id: 'MP-04', missionId: 'mis-referral-2', electricianId: 'U-10473', progress: 1, status: 'In progress', joined: 'Nov 05, 2026' },
+  { id: 'MP-05', missionId: 'mis-scratch-3', electricianId: 'U-10468', progress: 2, status: 'In progress', joined: 'Nov 06, 2026' },
+  { id: 'MP-06', missionId: 'mis-calc-estimate', electricianId: 'U-10385', progress: 2, status: 'Completed', joined: 'Nov 08, 2026' },
+  { id: 'MP-07', missionId: 'mis-ramadan-expired', electricianId: 'U-10399', progress: 7, status: 'Claimed', joined: 'Mar 02, 2026', claimedAt: 'Mar 09, 2026 18:20' },
 ];
 
+// The app's 3 campaigns, with English and Urdu copy for every text shown in the app.
 export const campaigns = [
   {
-    id: 'C-302', title: 'Ride to Win — Honda CD 70', type: 'Ride to Win', start: 'Sep 01, 2026', end: 'Dec 15, 2026', status: 'Active', participants: 6120,
-    description: 'Every valid reward scan earns one lucky-draw entry. Platinum members earn double entries.',
-    banner: { headline: 'Ride home a Honda CD 70', subline: 'Every scan is an entry', active: true },
-    prizeTiers: [{ id: 'T1', name: 'Grand prize', prize: 'Honda CD 70', winners: 3 }, { id: 'T2', name: 'Runner up', prize: 'Rs. 25,000 wallet credit', winners: 10 }, { id: 'T3', name: 'Lucky draw', prize: 'UCIL tool kit', winners: 50 }],
-    winners: [{ id: 'WN-01', electricianId: 'U-10473', tier: 'Runner up', status: 'Notified', date: 'Oct 31, 2026' }],
+    id: 'camp-ride-to-win', type: 'Lucky draw', start: 'Oct 01, 2026', end: 'Dec 31, 2026', status: 'Active', participants: 6120, showOnHome: true, multiplier: 1, multiplierCategory: '',
+    badgeEn: 'Lucky Draw', badgeUr: 'لکی ڈرا',
+    titleEn: 'Coil Scan Kro aur Jeeto Honda 125', titleUr: 'کوائل اسکین کرو اور جیتو ہونڈا 125',
+    subtitleEn: 'Every verified coil is an entry', subtitleUr: 'ہر ویریفائیڈ کوائل ایک انٹری ہے',
+    descriptionEn: 'Verify genuine UCIL coils during Q4 2026. Electricians who reach the minimum verified coils for a tier enter that tier’s draw. Winners must provide a valid CNIC.', descriptionUr: 'سہ ماہی 4، 2026 کے دوران اصلی یو سی آئی ایل کوائل ویریفائی کریں۔ کم از کم کوائل پورے کرنے والے الیکٹریشن ڈرا میں شامل ہوں گے۔ جیتنے والوں کو درست شناختی کارڈ دینا ہوگا۔',
+    highlightEn: '3 Honda CG 125 bikes', highlightUr: '3 ہونڈا سی جی 125 بائیکس',
+    periodEn: 'Q4 2026', periodUr: 'سہ ماہی 4، 2026',
+    ctaEn: 'Verify Coil', ctaUr: 'کوائل ویریفائی کریں',
+    prizeTiers: [
+      { id: 'T1', tierEn: 'Grand Prize', tierUr: 'گرینڈ پرائز', prizeEn: 'Honda CG 125', prizeUr: 'ہونڈا سی جی 125', quantity: 3, minScans: 25 },
+      { id: 'T2', tierEn: '2nd Tier', tierUr: 'دوسرا درجہ', prizeEn: 'Pro Electrician Toolkit', prizeUr: 'پرو الیکٹریشن ٹول کٹ', quantity: 15, minScans: 15 },
+      { id: 'T3', tierEn: '3rd Tier', tierUr: 'تیسرا درجہ', prizeEn: 'PKR 15,000 Cash Bonus', prizeUr: '15,000 روپے کیش بونس', quantity: 50, minScans: 10 },
+    ],
+    winners: [
+      { id: 'WN-01', electricianId: 'U-10473', tier: 'T2', status: 'Notified', date: 'Nov 30, 2026', cycle: 'October draw', published: true },
+      { id: 'WN-04', electricianId: 'U-10482', tier: 'T3', status: 'Delivered', date: 'Nov 25, 2026', cycle: 'October draw', published: true },
+    ],
   },
   {
-    id: 'C-301', title: 'Winter Wiring Rewards', type: 'Seasonal', start: 'Nov 01, 2026', end: 'Dec 31, 2026', status: 'Active', participants: 2840,
-    description: 'Double cash rewards on 2.5mm and 4mm house wiring scans.',
-    banner: { headline: 'Double rewards this winter', subline: 'On 2.5mm & 4mm wiring', active: true },
-    prizeTiers: [{ id: 'T1', name: 'Top scanner', prize: 'Rs. 10,000 wallet credit', winners: 5 }],
+    id: 'camp-solar-bonus', type: 'Reward multiplier', start: 'Nov 01, 2026', end: 'Dec 31, 2026', status: 'Active', participants: 1840, showOnHome: true, multiplier: 2, multiplierCategory: 'Solar DC',
+    badgeEn: '2x Rewards', badgeUr: 'دگنا انعام',
+    titleEn: 'Solar Double Reward', titleUr: 'سولر ڈبل ریوارڈ',
+    subtitleEn: '2x cash & XP on Solar DC coils', subtitleUr: 'سولر ڈی سی کوائل پر دگنا کیش اور ایکس پی',
+    descriptionEn: 'Earn double cash and XP on every verified UCIL Solar DC coil until 31 December.', descriptionUr: '31 دسمبر تک ہر ویریفائیڈ یو سی آئی ایل سولر ڈی سی کوائل پر دگنا کیش اور ایکس پی حاصل کریں۔',
+    highlightEn: 'Double rewards', highlightUr: 'دگنا انعام',
+    periodEn: 'Ends 31 Dec', periodUr: '31 دسمبر تک',
+    ctaEn: 'Scan Solar Coil', ctaUr: 'سولر کوائل اسکین کریں',
+    prizeTiers: [],
     winners: [],
   },
   {
-    id: 'C-303', title: 'Ustaad Naya Saal', type: 'Seasonal', start: 'Jan 01, 2027', end: 'Jan 31, 2027', status: 'Scheduled', participants: 0,
-    description: 'New year bonus XP on every scan.',
-    banner: { headline: 'Naya saal, naye rewards', subline: 'Bonus XP all January', active: false },
-    prizeTiers: [], winners: [],
-  },
-  {
-    id: 'C-295', title: 'Independence Day Scan Fest', type: 'Seasonal', start: 'Aug 01, 2026', end: 'Aug 31, 2026', status: 'Completed', participants: 4310,
-    description: '14% bonus on all scans for August.',
-    banner: { headline: 'Jashn-e-Azadi bonus', subline: '14% extra on every scan', active: false },
-    prizeTiers: [{ id: 'T1', name: 'Top 14', prize: 'Rs. 14,000 wallet credit', winners: 14 }],
-    winners: [{ id: 'WN-02', electricianId: 'U-10399', tier: 'Top 14', status: 'Delivered', date: 'Sep 05, 2026' }, { id: 'WN-03', electricianId: 'U-10482', tier: 'Top 14', status: 'Delivered', date: 'Sep 05, 2026' }],
+    id: 'camp-pro-toolkit', type: 'Leaderboard draw', start: 'Nov 01, 2026', end: 'Nov 30, 2026', status: 'Active', participants: 2840, showOnHome: true, multiplier: 1, multiplierCategory: '',
+    badgeEn: 'Monthly Draw', badgeUr: 'ماہانہ ڈرا',
+    titleEn: 'Monthly Ustaad Toolkit Draw', titleUr: 'ماہانہ استاد ٹول کٹ ڈرا',
+    subtitleEn: 'Top 25 electricians every month', subtitleUr: 'ہر ماہ ٹاپ 25 الیکٹریشن',
+    descriptionEn: 'The top 25 electricians on the monthly leaderboard enter a draw for professional toolkits.', descriptionUr: 'ماہانہ لیڈر بورڈ کے ٹاپ 25 الیکٹریشن پروفیشنل ٹول کٹس کے ڈرا میں شامل ہوں گے۔',
+    highlightEn: '25 toolkits monthly', highlightUr: 'ہر ماہ 25 ٹول کٹس',
+    periodEn: 'Monthly Draw', periodUr: 'ماہانہ ڈرا',
+    ctaEn: 'View Leaderboard', ctaUr: 'لیڈر بورڈ دیکھیں',
+    prizeTiers: [{ id: 'T1', tierEn: 'Top 25', tierUr: 'ٹاپ 25', prizeEn: 'Ustaad Toolkit', prizeUr: 'استاد ٹول کٹ', quantity: 25, minScans: 0 }],
+    winners: [
+      { id: 'WN-02', electricianId: 'U-10399', tier: 'T1', status: 'Delivered', date: 'Nov 02, 2026', cycle: 'October 2026', published: true },
+    ],
   },
 ];
 
 export const dealers = [
-  { id: 'D-01', name: 'Al-Madina Electric Store', contact: 'Abdul Rehman', phone: '+92 300 413 8752', city: 'Lahore', area: 'Hall Road', address: 'Shop 14, Hall Road', status: 'Active' },
-  { id: 'D-02', name: 'City Cable Centre', contact: 'Faisal Mahmood', phone: '+92 321 897 1023', city: 'Karachi', area: 'Saddar', address: 'Plot 22, Abdullah Haroon Road', status: 'Active' },
-  { id: 'D-03', name: 'New Pak Electric', contact: 'Tariq Javed', phone: '+92 333 229 4018', city: 'Islamabad', area: 'Blue Area', address: 'Office 3, Jinnah Avenue', status: 'Active' },
-  { id: 'D-04', name: 'Makkah Traders', contact: 'Sohail Akram', phone: '+92 301 712 6630', city: 'Faisalabad', area: 'Karkhana Bazar', address: 'Shop 7, Karkhana Bazar', status: 'Inactive' },
-  { id: 'D-05', name: 'Peshawar Wire House', contact: 'Gul Khan', phone: '+92 334 112 9087', city: 'Peshawar', area: 'Khyber Bazar', address: 'Shop 41, Khyber Bazar', status: 'Active' },
+  { id: 'D-01', name: 'Al-Madina Electric Store', city: 'Lahore', area: 'Hall Road', address: 'Shop 14, Hall Road', phone: '03004138752', hours: 'Mon–Sat, 9:00 AM – 8:00 PM', isAuthorized: true, status: 'Active' },
+  { id: 'D-02', name: 'Johar Town Electricals', city: 'Lahore', area: 'Johar Town', address: '88-R1, Main Boulevard, Johar Town', phone: '03214471290', hours: 'Mon–Sat, 10:00 AM – 9:00 PM', isAuthorized: true, status: 'Active' },
+  { id: 'D-03', name: 'City Cable Centre', city: 'Karachi', area: 'Saddar', address: 'Plot 22, Abdullah Haroon Road', phone: '03218971023', hours: 'Mon–Sat, 9:30 AM – 8:30 PM', isAuthorized: true, status: 'Active' },
+  { id: 'D-04', name: 'New Pak Electric', city: 'Islamabad', area: 'Blue Area', address: 'Office 3, Jinnah Avenue', phone: '03332294018', hours: 'Mon–Sat, 9:00 AM – 7:00 PM', isAuthorized: true, status: 'Active' },
+  { id: 'D-05', name: 'Raja Electric House', city: 'Rawalpindi', area: 'Raja Bazar', address: 'Shop 5, Raja Bazar', phone: '03125508811', hours: 'Mon–Sat, 9:00 AM – 8:00 PM', isAuthorized: true, status: 'Active' },
+  { id: 'D-06', name: 'Makkah Traders', city: 'Faisalabad', area: 'Karkhana Bazar', address: 'Shop 7, Karkhana Bazar', phone: '03017126630', hours: 'Mon–Sat, 9:00 AM – 8:00 PM', isAuthorized: true, status: 'Inactive' },
+  { id: 'D-07', name: 'Multan Wire Point', city: 'Multan', area: 'Hussain Agahi', address: 'Shop 19, Hussain Agahi Road', phone: '03459012233', hours: 'Mon–Sat, 10:00 AM – 8:00 PM', isAuthorized: true, status: 'Active' },
+  { id: 'D-08', name: 'Peshawar Wire House', city: 'Peshawar', area: 'Khyber Bazar', address: 'Shop 41, Khyber Bazar', phone: '03341129087', hours: 'Mon–Sat, 9:00 AM – 7:30 PM', isAuthorized: false, status: 'Active' },
 ];
 
+// App referral flow: friend signs up with the code ("Pending first scan"), reward is credited after their first verified scan.
 export const referrals = [
-  { id: 'RF-10482', referrerId: 'U-10482', referredId: 'U-10479', date: 'Nov 24, 2026', status: 'Rewarded', cash: 500, xp: 500 },
-  { id: 'RF-10479', referrerId: 'U-10479', referredId: 'U-10501', date: 'Nov 29, 2026', status: 'Pending', cash: 0, xp: 0 },
-  { id: 'RF-10473', referrerId: 'U-10473', referredId: 'U-10468', date: 'Nov 21, 2026', status: 'Rewarded', cash: 500, xp: 500 },
-  { id: 'RF-10468', referrerId: 'U-10468', referredId: 'U-10455', date: 'Nov 20, 2026', status: 'Rejected', cash: 0, xp: 0, note: 'Referred account blocked' },
-  { id: 'RF-10455', referrerId: 'U-10441', referredId: 'U-10502', date: 'Nov 30, 2026', status: 'Pending', cash: 0, xp: 0 },
-  { id: 'RF-10450', referrerId: 'U-10399', referredId: 'U-10385', date: 'Nov 18, 2026', status: 'Qualified', cash: 0, xp: 0 },
+  { id: 'RF-10482', referrerId: 'U-10482', referredId: 'U-10479', date: 'Nov 24, 2026', status: 'Rewarded', cash: 150, xp: 80 },
+  { id: 'RF-10479', referrerId: 'U-10479', referredId: 'U-10501', date: 'Nov 29, 2026', status: 'Pending first scan', cash: 0, xp: 0 },
+  { id: 'RF-10473', referrerId: 'U-10473', referredId: 'U-10468', date: 'Nov 21, 2026', status: 'Rewarded', cash: 150, xp: 80 },
+  { id: 'RF-10468', referrerId: 'U-10468', referredId: 'U-10455', date: 'Nov 20, 2026', status: 'Revoked', cash: 0, xp: 0, note: 'Referred account blocked for fraud' },
+  { id: 'RF-10455', referrerId: 'U-10441', referredId: 'U-10502', date: 'Nov 30, 2026', status: 'Pending first scan', cash: 0, xp: 0 },
+  { id: 'RF-10450', referrerId: 'U-10399', referredId: 'U-10385', date: 'Nov 18, 2026', status: 'Pending first scan', cash: 0, xp: 0, note: 'First scan recorded, reward not credited yet' },
 ];
 
 export const notifications = [
-  { id: 'N-104', category: 'Payment', title: 'Withdrawal paid', message: 'Rs. 1,500 has been sent to your JazzCash account.', audience: 'Specific electrician', target: 'U-10468', language: 'Urdu', date: 'Nov 28, 2026 16:41', status: 'Sent', recipients: 1 },
-  { id: 'N-103', category: 'Redemption', title: 'Reward credited', message: 'Rs. 40 added to your wallet for scanning PVC 4mm.', audience: 'Specific electrician', target: 'U-10479', language: 'Urdu', date: 'Nov 30, 2026 10:18', status: 'Sent', recipients: 1 },
-  { id: 'N-102', category: 'Payment', title: 'Withdrawals processing update', message: 'Withdrawal requests submitted after 5 PM are processed the next working day.', audience: 'All electricians', target: '', language: 'English', date: 'Nov 26, 2026 12:00', status: 'Sent', recipients: 10420 },
-  { id: 'N-101', category: 'Redemption', title: 'Scratch code under review', message: 'Your damaged scratch code is being reviewed. We will update you within 48 hours.', audience: 'Specific electrician', target: 'U-10441', language: 'English', date: 'Nov 29, 2026 16:50', status: 'Sent', recipients: 1 },
+  { id: 'N-104', category: 'Payment', title: 'Withdrawal paid', message: 'PKR 1,500 has been sent to your JazzCash account.', audience: 'Specific electrician', target: 'U-10468', language: 'English', date: 'Nov 28, 2026 16:41', status: 'Not sent (payments muted)', recipients: 0, read: false },
+  { id: 'N-103', category: 'Redemption', title: 'Reward credited', message: 'PKR 100 added to your wallet for scanning UCIL 3/.029.', audience: 'Specific electrician', target: 'U-10479', language: 'English', date: 'Nov 30, 2026 10:18', status: 'Sent', recipients: 1, read: true },
+  { id: 'N-102', category: 'Payment', title: 'Withdrawals processing update', message: 'Requests submitted after 5 PM are processed the next working day.', audience: 'All electricians', target: '', language: 'English', date: 'Nov 26, 2026 12:00', status: 'Sent', recipients: 10, read: false },
+  { id: 'N-101', category: 'Redemption', title: 'Code under review', message: 'Your code UCIL-2026-PEND-3333 is being reviewed. PKR 120 is shown as pending.', audience: 'Specific electrician', target: 'U-10441', language: 'English', date: 'Nov 29, 2026 16:50', status: 'Sent', recipients: 1, read: true },
 ];
 
+// Help & Support sheet in the app: helpline card + 5 FAQs per language.
 export const support = {
-  contact: { helpline: '0800-UCIL (8245)', whatsapp: '+92 300 0008245', email: 'ustaad@ucil.com.pk', hours: 'Mon–Sat, 9:00 AM – 6:00 PM' },
+  contact: { helpline: '0800-82450', hours: 'Mon–Sat, 9:00 AM – 6:00 PM' },
   faqs: [
-    { id: 'F-01', lang: 'en', question: 'How do I redeem a reward QR code?', answer: 'Open Scan & Earn, point the camera at the QR inside the coil pack, and the reward is added to your wallet.', status: 'Published' },
-    { id: 'F-02', lang: 'en', question: 'My scratch code is damaged. What should I do?', answer: 'Enter the readable digits and upload a photo. Our team reviews damaged codes within 48 hours.', status: 'Published' },
-    { id: 'F-03', lang: 'en', question: 'When will my withdrawal be paid?', answer: 'Approved withdrawals are paid within 2 working days to your JazzCash, EasyPaisa or bank account.', status: 'Published' },
-    { id: 'F-04', lang: 'en', question: 'How do I check if a coil is genuine?', answer: 'Use Verify Coil and enter the serial printed on the coil label.', status: 'Draft' },
-    { id: 'F-05', lang: 'ur', question: 'انعامی QR کوڈ کیسے استعمال کریں؟', answer: 'اسکین اینڈ ارن کھولیں اور کوائل پیک کے اندر موجود QR کوڈ اسکین کریں۔ انعام آپ کے والٹ میں شامل ہو جائے گا۔', status: 'Published' },
-    { id: 'F-06', lang: 'ur', question: 'رقم نکلوانے میں کتنا وقت لگتا ہے؟', answer: 'منظور شدہ رقم 2 کاروباری دنوں میں آپ کے اکاؤنٹ میں بھیج دی جاتی ہے۔', status: 'Published' },
+    { id: 'F-01', lang: 'en', question: 'How do I earn rewards?', answer: 'Open Scan, then scan the QR code or enter the scratch code from a genuine UCIL coil. Cash and XP are added to your wallet straight away.', status: 'Published' },
+    { id: 'F-02', lang: 'en', question: 'My scratch code is damaged. What should I do?', answer: 'Call the UCIL helpline. Our team reviews damaged codes and credits valid rewards manually.', status: 'Published' },
+    { id: 'F-03', lang: 'en', question: 'How do I withdraw my cash?', answer: 'Add your bank account (JazzCash and Easypaisa are supported as banks), then tap Request Withdraw. Minimum PKR 500. Payouts are processed manually within 1–2 business days.', status: 'Published' },
+    { id: 'F-04', lang: 'en', question: 'How do I check if a coil is genuine?', answer: 'On Home, open Asal ki Pehchan Krn and scan the QR or enter the serial printed on the coil.', status: 'Published' },
+    { id: 'F-05', lang: 'en', question: 'How does Refer & Earn work?', answer: 'Share your referral code. When your friend completes their first verified scan you get PKR 150 and 80 XP.', status: 'Published' },
+    { id: 'F-06', lang: 'ur', question: 'انعام کیسے حاصل کریں؟', answer: 'اسکین کھولیں اور اصلی یو سی آئی ایل کوائل کا QR کوڈ اسکین کریں یا اسکریچ کوڈ درج کریں۔ کیش اور ایکس پی فوراً آپ کے والٹ میں شامل ہو جائیں گے۔', status: 'Published' },
+    { id: 'F-07', lang: 'ur', question: 'میرا اسکریچ کوڈ خراب ہے، کیا کروں؟', answer: 'یو سی آئی ایل ہیلپ لائن پر کال کریں۔ ہماری ٹیم خراب کوڈز کا جائزہ لے کر درست انعام دستی طور پر دیتی ہے۔', status: 'Published' },
+    { id: 'F-08', lang: 'ur', question: 'رقم کیسے نکلوائیں؟', answer: 'اپنا بینک اکاؤنٹ شامل کریں (جاز کیش اور ایزی پیسہ بھی بینک کے طور پر دستیاب ہیں)، پھر ودڈرا کی درخواست دیں۔ کم از کم 500 روپے۔ ادائیگی 1 سے 2 کاروباری دنوں میں ہوتی ہے۔', status: 'Published' },
+    { id: 'F-09', lang: 'ur', question: 'کوائل اصلی ہے یا نہیں، کیسے چیک کریں؟', answer: 'ہوم پر "اصل کی پہچان کریں" کھولیں اور QR اسکین کریں یا کوائل پر چھپا سیریل نمبر درج کریں۔', status: 'Published' },
+    { id: 'F-10', lang: 'ur', question: 'ریفر کر کے کیسے کمائیں؟', answer: 'اپنا ریفرل کوڈ شیئر کریں۔ جب آپ کا دوست پہلا ویریفائیڈ اسکین کرے گا تو آپ کو 150 روپے اور 80 ایکس پی ملیں گے۔', status: 'Published' },
   ],
-  terms: { body: '1. Eligibility\nUCIL Ustaad is available to registered electricians in Pakistan.\n\n2. Rewards\nRewards are credited only for valid, unused codes on eligible UCIL products. UCIL may reverse rewards obtained through duplicate, tampered or fraudulent scans.\n\n3. Withdrawals\nWithdrawals are subject to the minimum and maximum limits shown in the app and are processed manually.', version: '1.3', updated: 'Oct 20, 2026' },
-  privacy: { body: 'UCIL collects your name, phone number, CNIC, city and scan activity to operate the rewards program, process payouts and prevent fraud.\n\nWe do not sell personal data. You may request account deletion from Profile > Delete account.', version: '1.1', updated: 'Sep 02, 2026' },
+  terms: { body: '1. Eligibility\nUCIL Ustaad is available to registered electricians in Pakistan.\n\n2. Rewards\nRewards are credited only for valid, unused codes on eligible UCIL products. UCIL may reverse rewards obtained through duplicate, tampered or fraudulent scans.\n\n3. Withdrawals\nWithdrawals are paid to the bank account you add in the app, subject to the minimum and maximum limits shown, and are processed manually.\n\n4. Campaigns\nPrize winners must provide a valid CNIC before prizes are delivered.', version: '1.3', updated: 'Oct 20, 2026' },
+  privacy: { body: 'UCIL collects your name, phone number, city, work area, experience, specialization and scan activity to operate the rewards program, process payouts and prevent fraud. Bank account details are used only for payouts. CNIC is requested only from campaign prize winners.\n\nWe do not sell personal data. You may request account deletion from Profile > Delete Account Request.', version: '1.2', updated: 'Nov 15, 2026' },
 };
 
 export const settings = {
-  general: { appName: 'UCIL Ustaad', currency: 'PKR', timezone: 'Asia/Karachi', maintenance: false },
-  rewards: { rewardsEnabled: true, dailyCashCap: 2500, xpEnabled: true, xpMultiplierWeekend: 1 },
-  qr: { maxScansPerDay: 30, duplicateWindowHours: 24, autoFlagScansPer10Min: 10, allowDamagedReview: true, coilCheckEnabled: true },
-  withdrawals: { min: 500, max: 50000, perDayRequests: 1, slaDays: 2, jazzcash: true, easypaisa: true, bank: true },
+  qr: { rateLimitScans: 15, rateLimitWindowSec: 60, allowDamagedReview: true, coilCheckEnabled: true },
+  withdrawals: { min: 500, max: 50000, fee: 0, slaDays: 2, banks: BANKS },
+  calculator: { discountCapEnabled: false, defaultMaxDiscount: 15 },
+  security: { maxLoginAttempts: 5, lockoutMinutes: 5, otpResendSeconds: 30 },
   language: { default: 'Urdu', urduEnabled: true, englishEnabled: true },
-  referral: { enabled: true, referrerCash: 500, referrerXp: 500, refereeCash: 100, qualifyScans: 3, monthlyCap: 10 },
+  referral: { enabled: true, referrerCash: 150, referrerXp: 80, qualifyScans: 1, monthlyCap: 10 },
 };
 
 export const activity = [
-  { id: 'A-9', date: 'Nov 30, 2026 10:42', text: 'Muhammad Ahsan redeemed QR-983124-A7F2', kind: 'scan' },
+  { id: 'A-9', date: 'Nov 30, 2026 10:42', text: 'Muhammad Ahsan redeemed UCIL-2026-7029-8841', kind: 'scan' },
   { id: 'A-8', date: 'Nov 30, 2026 09:54', text: 'Scan RS-98310 auto-flagged as suspicious', kind: 'flag' },
-  { id: 'A-7', date: 'Nov 30, 2026 09:47', text: 'Fake coil reported in Faisalabad (CV-7708)', kind: 'flag' },
-  { id: 'A-6', date: 'Nov 30, 2026 09:42', text: 'Withdrawal W-8801 requested — Rs. 5,000', kind: 'wallet' },
-  { id: 'A-5', date: 'Nov 30, 2026 08:20', text: 'Waqas Javed registered — awaiting verification', kind: 'user' },
+  { id: 'A-7', date: 'Nov 30, 2026 09:47', text: 'Suspected fake coil reported in Faisalabad (CV-7708)', kind: 'flag' },
+  { id: 'A-6', date: 'Nov 30, 2026 09:42', text: 'Withdrawal WDR-8801 requested, PKR 5,000', kind: 'wallet' },
+  { id: 'A-5', date: 'Nov 30, 2026 08:20', text: 'Waqas Javed locked out after 5 failed logins', kind: 'user' },
 ];

@@ -1,4 +1,4 @@
-export const rs = (n: number | string) => 'Rs. ' + Number(n || 0).toLocaleString('en-PK');
+export const rs = (n: number | string) => 'PKR ' + Number(n || 0).toLocaleString('en-PK');
 export const num = (n: number | string) => Number(n || 0).toLocaleString('en-PK');
 export const initials = (name = '') => name.split(' ').filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
 

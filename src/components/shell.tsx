@@ -3,7 +3,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { ArrowRight, Bell, ChevronDown, ChevronLeft, ChevronRight, LogOut, Menu, Search } from 'lucide-react';
+import { AlertTriangle, ArrowRight, Bell, ChevronDown, ChevronLeft, ChevronRight, LogOut, Menu, Search } from 'lucide-react';
 import { NAV } from '@/lib/nav';
 import { initials } from '@/lib/format';
 import { AdminSession, SESSION_KEY, getSession, logout } from '@/lib/auth';
@@ -49,9 +49,9 @@ export default function Shell({ children }: { children: React.ReactNode }) {
 
   // Badge counts shown beside sidebar items — only for queues that need admin action.
   const counts: Record<string, number> = {
-    '/wallet': data.withdrawals.filter(w => ['Pending', 'On Hold'].includes(w.status)).length,
+    '/wallet': data.withdrawals.filter(w => ['Pending review', 'On Hold'].includes(w.status)).length,
     '/coil-verification': data.rewardScans.filter(s => s.review === 'Pending review').length + data.coilChecks.filter(c => c.reported && c.reportStatus !== 'Resolved').length,
-    '/electricians': data.electricians.filter(e => e.verification === 'Pending').length + data.deleteRequests.filter(r => r.status === 'Pending').length,
+    '/electricians': data.electricians.filter(e => e.cnicStatus === 'Pending').length + data.electricians.filter(e => e.lockedUntil).length + data.deleteRequests.filter(r => r.status === 'Pending').length,
   };
 
   useEffect(() => {
@@ -66,7 +66,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
     if (s.length < 2) return [];
     const hit = (...v: unknown[]) => v.some(x => String(x ?? '').toLowerCase().includes(s));
     return [
-      ...data.electricians.filter(e => hit(e.name, e.id, e.phone, e.city)).map(e => ({ t: e.name, d: `Electrician · ${e.id} · ${e.city}`, h: `/electricians/${e.id}` })),
+      ...data.electricians.filter(e => hit(e.name, e.id, e.phone, e.city, e.referralCode)).map(e => ({ t: e.name, d: `Electrician · ${e.id} · ${e.city}`, h: `/electricians/${e.id}` })),
       ...data.withdrawals.filter(w => hit(w.id)).map(w => ({ t: w.id, d: 'Withdrawal request', h: `/wallet/withdrawals/${w.id}` })),
       ...data.products.filter(p => hit(p.name, p.sku)).map(p => ({ t: p.name, d: `Product · ${p.sku}`, h: `/products/${p.id}` })),
       ...data.rewardScans.filter(r => hit(r.code, r.id)).map(r => ({ t: r.code, d: `Reward scan · ${r.status}`, h: `/coil-verification?tab=reward-scans&open=${r.id}` })),
@@ -74,15 +74,16 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       ...data.missions.filter(m => hit(m.title, m.id)).map(m => ({ t: m.title, d: `Mission · ${m.status}`, h: `/missions/${m.id}` })),
       ...data.qrBatches.filter(b => hit(b.name, b.id)).map(b => ({ t: b.name, d: `QR batch · ${b.id}`, h: `/coil-verification/batches/${b.id}` })),
       ...data.dealers.filter(d => hit(d.name, d.city)).map(d => ({ t: d.name, d: `Dealer · ${d.city}`, h: `/dealers?open=${d.id}` })),
-      ...data.campaigns.filter(c => hit(c.title)).map(c => ({ t: c.title, d: `Campaign · ${c.status}`, h: `/campaigns/${c.id}` })),
+      ...data.campaigns.filter(c => hit(c.titleEn, c.titleUr)).map(c => ({ t: c.titleEn, d: `Campaign · ${c.status}`, h: `/campaigns/${c.id}` })),
     ].slice(0, 8);
   }, [q, data]);
 
   const alerts = [
     { n: counts['/wallet'], t: 'withdrawal requests awaiting action', h: '/wallet' },
     { n: data.rewardScans.filter(s => s.review === 'Pending review').length, t: 'scans pending review', h: '/coil-verification?tab=flagged-review' },
-    { n: data.coilChecks.filter(c => c.reported && c.reportStatus !== 'Resolved').length, t: 'open fake coil reports', h: '/coil-verification' },
-    { n: data.electricians.filter(e => e.verification === 'Pending').length, t: 'electricians pending verification', h: '/electricians?tab=pending-verification' },
+    { n: data.coilChecks.filter(c => c.reported && c.reportStatus !== 'Resolved').length, t: 'open suspected fake coil reports', h: '/coil-verification' },
+    { n: data.electricians.filter(e => e.cnicStatus === 'Pending').length, t: 'CNICs waiting for verification', h: '/electricians?tab=cnic-verification' },
+    { n: data.electricians.filter(e => e.lockedUntil).length, t: 'locked electrician accounts', h: '/electricians?tab=locked-accounts' },
     { n: data.deleteRequests.filter(r => r.status === 'Pending').length, t: 'account deletion requests', h: '/electricians?tab=deletion-requests' },
   ].filter(a => a.n > 0);
 
@@ -150,7 +151,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
               </div>
             </div>
           </header>
-          <div className="content">{data.ready && session ? children : <div className="loading" aria-busy="true" />}</div>
+          <div className="content">{data.storageFull && <div className="callout warning"><AlertTriangle size={16} /><span>Browser storage is full, so the latest change was not saved and will be lost on reload. Remove or replace some large images, or reset demo data in Settings.</span></div>}{data.ready && session ? children : <div className="loading" aria-busy="true" />}</div>
           <footer className="footer"><span>© 2026 Universal Cables Industries Limited</span><span>UCIL Ustaad Admin · demo data stored in this browser</span></footer>
         </main>
       </div>

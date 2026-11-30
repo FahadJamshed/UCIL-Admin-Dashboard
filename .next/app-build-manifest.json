@@ -36,6 +36,11 @@
       "static/chunks/main-app.js",
       "static/chunks/app/(admin)/electricians/[id]/page.js"
     ],
+    "/(admin)/electricians/[id]/edit/page": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/(admin)/electricians/[id]/edit/page.js"
+    ],
     "/(admin)/coil-verification/page": [
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",

@@ -24,9 +24,9 @@ export function Avatar({ name, size = 30 }: { name: string; size?: number }) {
   return <span className="avatar" style={{ width: size, height: size }}>{initials(name)}</span>;
 }
 
-const GOOD = /^(active|verified|genuine|credited|paid|approved|completed|rewarded|qualified|sent|published|delivered|resolved|yes|eligible)$/i;
-const WAIT = /^(pending|pending review|pending verification|on hold|processing|scheduled|draft|selected|notified|in progress|paused|open|investigating|requested)$/i;
-const BAD = /^(blocked|rejected|invalid|suspicious|duplicate|damaged|ineligible|failed|expired|fake)$/i;
+const GOOD = /^(active|verified|genuine|credited|paid|approved|completed|rewarded|qualified|sent|published|delivered|resolved|yes|eligible|claimed|visible|live)$/i;
+const WAIT = /^(pending|pending review|pending verification|pending first scan|on hold|processing|scheduled|draft|selected|notified|in progress|paused|open|investigating|requested|hidden|locked out|rate limited|not sent.*)$/i;
+const BAD = /^(blocked|rejected|invalid|suspicious|duplicate|damaged|ineligible|failed|expired|fake|unrecognized|counterfeit|revoked|deleted)$/i;
 export function Status({ children }: { children: string }) {
   const s = String(children || '—');
   const tone = GOOD.test(s) ? 'good' : WAIT.test(s) ? 'wait' : BAD.test(s) ? 'bad' : 'neutral';

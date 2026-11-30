@@ -5,15 +5,15 @@ import { usePortal } from '@/components/portal-provider';
 import { Card, Empty, Metric, PageHead, PersonLink, Status, Table } from '@/components/ui';
 import { num, rs } from '@/lib/format';
 
-const REWARD_TYPES = ['Scan reward', 'Mission reward', 'Campaign reward', 'Referral reward', 'Manual credit'];
+const REWARD_TYPES = ['QR reward', 'Scratch reward', 'Mission bonus', 'Referral bonus', 'Campaign bonus', 'Manual credit'];
 
 export default function Dashboard() {
   const d = usePortal();
   const name = (id: string) => d.person(id)?.name || id;
-  const pending = d.withdrawals.filter(w => ['Pending', 'On Hold'].includes(w.status));
-  const flagged = d.rewardScans.filter(s => s.review === 'Pending review' || ['Suspicious', 'Duplicate', 'Damaged'].includes(s.status));
+  const pending = d.withdrawals.filter(w => ['Pending review', 'On Hold'].includes(w.status));
+  const flagged = d.rewardScans.filter(s => s.review === 'Pending review');
   const fakeReports = d.coilChecks.filter(c => c.reported && c.reportStatus !== 'Resolved');
-  const distributed = d.ledger.filter(t => REWARD_TYPES.includes(t.type)).reduce((n, t) => n + t.amount, 0);
+  const distributed = d.ledger.filter(t => REWARD_TYPES.includes(t.type) && (t.status || 'Completed') === 'Completed').reduce((n, t) => n + t.amount, 0);
   const activeCampaigns = d.campaigns.filter(c => c.status === 'Active');
 
   return (
@@ -32,12 +32,12 @@ export default function Dashboard() {
       <div className="dash-grid">
         <div>
           <Card title="Pending withdrawal requests" action={<Link className="text-link" href="/wallet">Open queue <ArrowRight size={13} /></Link>}>
-            <Table headers={['Request', 'Electrician', 'Amount', 'Method', 'Requested', 'Status']} empty="No withdrawals are waiting for action.">
+            <Table headers={['Request', 'Electrician', 'Amount', 'Bank', 'Requested', 'Status']} empty="No withdrawals are waiting for action.">
               {pending.slice(0, 5).map(w => (
                 <tr key={w.id}>
                   <td><Link className="row-link" href={`/wallet/withdrawals/${w.id}`}>{w.id}</Link></td>
                   <td><PersonLink id={w.electricianId} name={name(w.electricianId)} sub={w.electricianId} /></td>
-                  <td><b>{rs(w.amount)}</b></td><td>{w.method}</td><td>{w.date}</td><td><Status>{w.status}</Status></td>
+                  <td><b>{rs(w.amount)}</b></td><td>{w.bankName}</td><td>{w.date}</td><td><Status>{w.status}</Status></td>
                 </tr>
               ))}
             </Table>
@@ -58,7 +58,7 @@ export default function Dashboard() {
         </div>
 
         <div>
-          <Card title="Flagged scans" action={<Link className="text-link" href="/coil-verification?tab=flagged-review">Review <ArrowRight size={13} /></Link>}>
+          <Card title="Needs review" action={<Link className="text-link" href="/coil-verification?tab=flagged-review">Review <ArrowRight size={13} /></Link>}>
             {flagged.length || fakeReports.length ? (
               <div className="list">
                 {flagged.slice(0, 4).map(s => (
@@ -71,19 +71,19 @@ export default function Dashboard() {
                 {fakeReports.slice(0, 2).map(c => (
                   <Link key={c.id} href={`/coil-verification?open=${c.id}`} className="list-row">
                     <span className="list-ico bad"><AlertTriangle size={14} /></span>
-                    <span><b>Fake coil report · {c.serial}</b><small>{c.city} · {c.note}</small></span>
+                    <span><b>Suspected fake coil · {c.serial}</b><small>{c.city} · {c.note}</small></span>
                     <Status>{c.reportStatus}</Status>
                   </Link>
                 ))}
               </div>
-            ) : <Empty text="No flagged scans right now." />}
+            ) : <Empty text="Nothing waiting for review." />}
           </Card>
 
           <Card title="Active campaigns" action={<Link className="text-link" href="/campaigns">Manage <ArrowRight size={13} /></Link>}>
             {activeCampaigns.length ? activeCampaigns.map(c => (
               <Link key={c.id} href={`/campaigns/${c.id}`} className="list-row">
                 <span className="list-ico"><Megaphone size={14} /></span>
-                <span><b>{c.title}</b><small>{num(c.participants)} participants · ends {c.end}</small></span>
+                <span><b>{c.titleEn}</b><small>{num(c.participants)} participants · ends {c.end}</small></span>
                 <span className="tag">{c.type}</span>
               </Link>
             )) : <Empty text="No campaigns are running." />}

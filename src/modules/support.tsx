@@ -12,7 +12,7 @@ export default function Support() {
   const [tab, setTab] = useTab(TABS);
   return (
     <>
-      <PageHead title="Support & Content" sub="Help and legal content shown in the app’s Help & Support screens." />
+      <PageHead title="Support & Content" sub="Help & Support sheet (helpline + FAQs), and the Terms of Service and Privacy Policy shown at signup." />
       <Tabs tabs={TABS} active={tab} onChange={setTab} />
       {tab === 'Helpline' && <Contact />}
       {tab === 'English FAQs' && <Faqs lang="en" />}
@@ -26,13 +26,14 @@ export default function Support() {
 function Contact() {
   const d = usePortal(), toast = useToast();
   const [f, setF] = useState<Row>(d.content.contact);
-  const fields: [string, string][] = [['helpline', 'Helpline number'], ['whatsapp', 'WhatsApp number'], ['email', 'Support email'], ['hours', 'Support hours']];
+  const fields: [string, string][] = [['helpline', 'Helpline number (Call UCIL Support button)'], ['hours', 'Support hours']];
   const save = () => {
     if (!String(f.helpline).trim()) return toast('Helpline number is required');
     d.setSection('content', 'contact', f); d.log('Updated support contact details'); toast('Support contact saved');
   };
   return (
-    <Card title="Support contact">
+    <Card title="Helpline card">
+      <p className="card-note">Shown at the top of the app’s Help & Support sheet and on the coil-check “Call UCIL Helpline” button.</p>
       <div className="form-grid">{fields.map(([k, l]) => <Field key={k} label={l}><input className="input" value={f[k]} onChange={e => setF({ ...f, [k]: e.target.value })} /></Field>)}</div>
       <div className="form-actions"><Btn onClick={save}>Save contact details</Btn></div>
     </Card>
