@@ -34,7 +34,7 @@ export default function Settings() {
     <>
       <PageHead title="Settings" sub="App-wide rules for rewards, scanning, withdrawals and language." />
       <div className="chips anchors">{SECTIONS.map(s => <a key={s.id} href={`#${s.id}`}>{s.title}</a>)}</div>
-      {SECTIONS.map(s => <SettingsSection key={s.id} def={s} />)}
+      {SECTIONS.map(s => <SettingsSection key={`${s.id}:${JSON.stringify(d.settings[s.id])}`} def={s} />)}
       <Card className="danger-zone">
         <div className="toggle-row"><span><b>Reset demo data</b><small>Restores every record in this browser to the original sample data.</small></span><Btn variant="secondary" icon={RotateCcw} onClick={() => setResetting(true)}>Reset</Btn></div>
       </Card>

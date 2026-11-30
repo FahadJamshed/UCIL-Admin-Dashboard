@@ -25,14 +25,9 @@ export function WithdrawalDetail({ id }: { id: string }) {
     const status = next[a];
     if (a === 'Approve' && !debited) d.postLedger({ electricianId: w.electricianId, type: 'Withdrawal', amount: -w.amount, reference: w.id, note: `${w.method} payout` });
     if (a === 'Reject' && debited) d.postLedger({ electricianId: w.electricianId, type: 'Withdrawal reversal', amount: w.amount, reference: w.id, note });
-    d.update('withdrawals', w.id, { status, reference: ref || w.reference, history: [...w.history, { status, date: nowStamp(), by: 'Sarah Ahmed', note: ref ? `Ref ${ref}${note ? ' · ' + note : ''}` : note }] });
-    if (a === 'Paid' || a === 'Reject') {
-      d.add('notifications', {
-        id: d.nextId('N'), category: 'Payment', audience: 'Specific electrician', target: w.electricianId, language: e?.language || 'Urdu', date: nowStamp(), status: 'Sent', recipients: 1,
-        title: a === 'Paid' ? 'Withdrawal paid' : 'Withdrawal rejected',
-        message: a === 'Paid' ? `${rs(w.amount)} has been sent to your ${w.method} account.` : `Your withdrawal of ${rs(w.amount)} was rejected. ${note}`,
-      });
-    }
+    d.update('withdrawals', w.id, { status, reference: ref || w.reference, history: [...w.history, { status, date: nowStamp(), by: d.adminName(), note: ref ? `Ref ${ref}${note ? ' · ' + note : ''}` : note }] });
+    if (a === 'Paid') d.notify(w.electricianId, 'Payment', 'Withdrawal paid', `${rs(w.amount)} has been sent to your ${w.method} account.`);
+    if (a === 'Reject') d.notify(w.electricianId, 'Payment', 'Withdrawal rejected', `Your withdrawal of ${rs(w.amount)} was rejected. ${note}${debited ? ' The amount has been returned to your wallet.' : ''}`);
     d.log(`Withdrawal ${w.id} → ${status}`, 'wallet');
     toast(`${w.id} marked ${status.toLowerCase()}`);
   };

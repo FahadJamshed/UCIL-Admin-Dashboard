@@ -4,7 +4,7 @@ import { Download, Pencil, Plus, SlidersHorizontal } from 'lucide-react';
 import { Row, usePortal } from '@/components/portal-provider';
 import { RecordForm } from '@/components/record-form';
 import { Btn, Card, FilterSelect, PageHead, PersonLink, SearchBox, Status, Table, Tabs, Toggle, Toolbar, matches, unique, usePaged, useTab, useToast } from '@/components/ui';
-import { downloadCsv, num, nowStamp } from '@/lib/format';
+import { downloadCsv, num } from '@/lib/format';
 
 const TABS = ['Leaderboard', 'Rank Levels', 'XP Rules', 'Badges', 'XP History'];
 
@@ -71,7 +71,10 @@ function RankLevels() {
       {edit && <RecordForm title={edit === 'new' ? 'Add rank level' : `Edit ${edit.name}`} initial={edit === 'new' ? { status: 'Active' } : edit}
         fields={[{ key: 'name', label: 'Rank name', required: true }, { key: 'minXp', label: 'Minimum XP', type: 'number', required: true }, { key: 'perks', label: 'Perks shown in app', full: true }, { key: 'status', label: 'Status', type: 'select', options: ['Active', 'Inactive'] }]}
         validate={r => d.rankLevels.some(x => x.id !== r.id && Number(x.minXp) === r.minXp) ? 'Another rank already starts at this XP.' : null}
-        onSave={r => { if (edit === 'new') d.add('rankLevels', { ...r, id: d.nextId('RK') }); else d.update('rankLevels', r.id, r); d.log(`Saved rank ${r.name}`); toast('Rank saved'); }}
+        onSave={r => {
+          if (edit === 'new') d.add('rankLevels', { ...r, id: d.nextId('RK') }); else d.update('rankLevels', r.id, r);
+          d.recalcRanks(); d.log(`Saved rank ${r.name}`); toast('Rank saved — electrician ranks updated');
+        }}
         onClose={() => setEdit(null)} />}
     </Card>
   );
@@ -126,7 +129,6 @@ function XpHistory() {
   const [q, setQ] = useState(''), [activity, setActivity] = useState(''), [adjust, setAdjust] = useState(false);
   const rows = useMemo(() => d.xpHistory.filter(x => (!activity || x.activity === activity) && matches({ ...x, name: d.person(x.electricianId)?.name }, q)), [d, q, activity]);
   const { shown, pager } = usePaged(rows, 12, [q, activity]);
-  const rankFor = (xp: number) => [...d.rankLevels].filter(r => r.status === 'Active' && r.minXp <= xp).sort((a, b) => b.minXp - a.minXp)[0]?.name;
   return (
     <Card>
       <Toolbar>
@@ -150,9 +152,8 @@ function XpHistory() {
         fields={[{ key: 'electricianId', label: 'Electrician', type: 'select', required: true, full: true, options: d.electricians.map(e => ({ value: e.id, label: `${e.name} — ${e.id} (${num(e.xp)} XP)` })) }, { key: 'xp', label: 'XP change', required: true, placeholder: 'e.g. 100 or -50' }, { key: 'note', label: 'Reason', required: true, full: true, type: 'textarea' }]}
         validate={r => { const v = Number(r.xp); const e = d.person(r.electricianId); if (!v || isNaN(v)) return 'Enter a non-zero XP value.'; if (e && e.xp + v < 0) return 'XP cannot go below zero.'; return null; }}
         onSave={r => {
-          const e = d.person(r.electricianId)!; const v = Number(r.xp); const xp = e.xp + v;
-          d.update('electricians', e.id, { xp, rank: rankFor(xp) || e.rank });
-          d.add('xpHistory', { id: d.nextId('XP'), electricianId: e.id, activity: 'Manual adjustment', xp: v, date: nowStamp(), reference: 'ADMIN', note: r.note });
+          const e = d.person(r.electricianId)!; const v = Number(r.xp);
+          d.postXp({ electricianId: e.id, activity: 'Manual adjustment', xp: v, reference: 'ADMIN', note: r.note });
           d.log(`XP adjusted ${v > 0 ? '+' : ''}${v} for ${e.name}`); toast('XP adjusted');
         }}
         onClose={() => setAdjust(false)} />}

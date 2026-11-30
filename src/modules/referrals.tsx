@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { Check, Gift, Hourglass, Users, X } from 'lucide-react';
 import { Row, usePortal } from '@/components/portal-provider';
 import { Btn, Card, ConfirmDialog, Field, FilterSelect, Metric, PageHead, PersonLink, SearchBox, Status, Table, Tabs, ToggleRow, Toolbar, matches, usePaged, useTab, useToast } from '@/components/ui';
-import { nowStamp, num, rs } from '@/lib/format';
+import { num, rs } from '@/lib/format';
 
 const TABS = ['Overview', 'Referral Records', 'Referral Rules'];
 
@@ -62,7 +62,9 @@ function Records() {
     d.update('referrals', r.id, { status: 'Rewarded', cash: cfg.referrerCash, xp: cfg.referrerXp });
     d.postLedger({ electricianId: r.referrerId, type: 'Referral reward', amount: Number(cfg.referrerCash), reference: r.id, note: `Referred ${name(r.referredId)}` });
     if (Number(cfg.refereeCash)) d.postLedger({ electricianId: r.referredId, type: 'Referral reward', amount: Number(cfg.refereeCash), reference: r.id, note: 'Joining bonus' });
-    d.add('xpHistory', { id: d.nextId('XP'), electricianId: r.referrerId, activity: 'Successful referral', xp: Number(cfg.referrerXp), date: nowStamp(), reference: r.id });
+    if (Number(cfg.referrerXp)) d.postXp({ electricianId: r.referrerId, activity: 'Successful referral', xp: Number(cfg.referrerXp), reference: r.id });
+    d.notify(r.referrerId, 'Payment', 'Referral reward credited', `${rs(cfg.referrerCash)} added for referring ${name(r.referredId)}.`);
+    if (Number(cfg.refereeCash)) d.notify(r.referredId, 'Payment', 'Joining bonus credited', `${rs(cfg.refereeCash)} joining bonus added to your wallet.`);
     d.log(`Referral reward credited for ${r.id}`, 'wallet');
     toast(`${rs(cfg.referrerCash)} credited to ${name(r.referrerId)}`);
   };

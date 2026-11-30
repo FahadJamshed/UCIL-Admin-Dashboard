@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Pause, Pencil, Play, Square } from 'lucide-react';
 import { Row, usePortal } from '@/components/portal-provider';
 import { ActionMenu, Btn, Card, DetailGrid, DetailHeader, Facts, FilterSelect, PersonLink, RecordNotFound, Status, Table, Tabs, Toolbar, useTab, useToast } from '@/components/ui';
-import { num, nowStamp, rs } from '@/lib/format';
+import { num, rs } from '@/lib/format';
 import { MissionForm } from './missions';
 
 const TABS = ['Participants', 'Reward Configuration'];
@@ -24,7 +24,9 @@ export function MissionDetail({ id }: { id: string }) {
   const credit = (p: Row) => {
     d.update('missionParticipants', p.id, { reward: 'Credited' });
     if (m.cash) d.postLedger({ electricianId: p.electricianId, type: 'Mission reward', amount: m.cash, reference: m.id, note: m.title });
-    if (m.xp) d.add('xpHistory', { id: d.nextId('XP'), electricianId: p.electricianId, activity: 'Mission completed', xp: m.xp, date: nowStamp(), reference: m.id });
+    if (m.xp) d.postXp({ electricianId: p.electricianId, activity: 'Mission completed', xp: m.xp, reference: m.id });
+    if (m.cash || m.xp) d.notify(p.electricianId, 'Payment', 'Mission reward credited', `${[m.cash ? rs(m.cash) : '', m.xp ? `${m.xp} XP` : ''].filter(Boolean).join(' and ')} added for completing “${m.title}”.`);
+    d.log(`Mission reward credited to ${d.person(p.electricianId)?.name} for ${m.title}`, 'wallet');
     toast(`Reward credited to ${d.person(p.electricianId)?.name}`);
   };
 

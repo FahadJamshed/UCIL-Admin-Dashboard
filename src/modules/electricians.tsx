@@ -96,7 +96,7 @@ function PendingVerification() {
           </tr>
         ))}
       </Table>
-      {rejecting && <ConfirmDialog title={`Reject ${rejecting.name}?`} message="The electrician will be notified that verification failed and can re-submit documents." confirmLabel="Reject" danger noteLabel="Reason" noteRequired
+      {rejecting && <ConfirmDialog title={`Reject ${rejecting.name}?`} message="The app shows the electrician that verification failed, and they can re-submit documents." confirmLabel="Reject" danger noteLabel="Reason" noteRequired
         onConfirm={note => { d.update('electricians', rejecting.id, { verification: 'Rejected', status: 'Inactive', verificationNote: note }); d.log(`Rejected verification for ${rejecting.name}`, 'user'); toast('Verification rejected'); }}
         onClose={() => setRejecting(null)} />}
     </Card>

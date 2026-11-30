@@ -144,12 +144,14 @@ export function useReview() {
       const cash = s.cash || p?.cash || 0, xp = s.xp || p?.xp || 0;
       d.update('rewardScans', s.id, { status: 'Credited', review: 'Approved', cash, xp, reviewNote: note, reviewedAt: nowStamp() });
       if (cash) d.postLedger({ electricianId: s.electricianId, type: 'Scan reward', amount: cash, reference: s.id, note: 'Approved after manual review' });
-      if (xp) d.add('xpHistory', { id: d.nextId('XP'), electricianId: s.electricianId, activity: 'Reward QR / scratch scan', xp, date: nowStamp(), reference: s.id });
+      if (xp) d.postXp({ electricianId: s.electricianId, activity: 'Reward QR / scratch scan', xp, reference: s.id });
+      d.notify(s.electricianId, 'Redemption', 'Reward credited', `${cash ? rs(cash) : 'Your reward'}${xp ? ` and ${xp} XP` : ''} added for code ${s.code} after review.`);
       d.log(`Approved flagged scan ${s.code}`, 'scan');
       toast(cash ? `Approved — ${rs(cash)} credited` : 'Scan approved');
     },
     reject: (s: Row, note: string) => {
       d.update('rewardScans', s.id, { review: 'Rejected', reviewNote: note, reviewedAt: nowStamp() });
+      d.notify(s.electricianId, 'Redemption', 'Scan not approved', `Code ${s.code} was reviewed and no reward was credited. ${note}`);
       d.log(`Rejected flagged scan ${s.code}`, 'flag');
       toast('Scan rejected');
     },

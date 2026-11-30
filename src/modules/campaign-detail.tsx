@@ -4,7 +4,7 @@ import { Bike, CheckCircle2, Pencil, Play, Plus, Shuffle, Trash2 } from 'lucide-
 import { Row, usePortal } from '@/components/portal-provider';
 import { RecordForm } from '@/components/record-form';
 import { ActionMenu, Btn, Card, DetailGrid, DetailHeader, Facts, Field, PersonLink, RecordNotFound, Section, Status, Table, Tabs, Toggle, useTab, useToast } from '@/components/ui';
-import { num, nowStamp, today } from '@/lib/format';
+import { num, rs, today } from '@/lib/format';
 import { CampaignForm } from './campaigns';
 
 const TABS = ['Overview', 'Prize Tiers', 'Winners', 'Banner'];
@@ -57,7 +57,7 @@ function PrizeTiers({ c, save }: { c: Row; save: (r: Row, m: string) => void }) 
       <Table headers={['Tier', 'Prize', 'Winners', '']} empty="No prize tiers configured.">
         {c.prizeTiers.map((t: Row) => (
           <tr key={t.id}><td><b>{t.name}</b></td><td>{t.prize}</td><td>{t.winners}</td>
-            <td><div className="row-actions"><button aria-label="Edit tier" onClick={() => setEdit(t)}><Pencil size={14} /></button><button aria-label="Remove tier" onClick={() => save({ prizeTiers: c.prizeTiers.filter((x: Row) => x.id !== t.id) }, 'Prize tier removed')}><Trash2 size={14} /></button></div></td></tr>
+            <td><div className="row-actions"><button aria-label="Edit tier" onClick={() => setEdit(t)}><Pencil size={14} /></button><button aria-label="Remove tier" disabled={c.winners.some((w: Row) => w.tier === t.name)} title={c.winners.some((w: Row) => w.tier === t.name) ? 'Remove this tier’s winners first' : 'Remove tier'} onClick={() => save({ prizeTiers: c.prizeTiers.filter((x: Row) => x.id !== t.id) }, 'Prize tier removed')}><Trash2 size={14} /></button></div></td></tr>
         ))}
       </Table>
       {edit && <RecordForm title={edit === 'new' ? 'Add prize tier' : 'Edit prize tier'} initial={edit === 'new' ? { winners: 1 } : edit}
@@ -84,8 +84,11 @@ function Winners({ c, save }: { c: Row; save: (r: Row, m: string) => void }) {
     save({ winners: c.winners.map((x: Row) => (x.id === w.id ? { ...x, status } : x)) }, `Winner marked ${status.toLowerCase()}`);
     // Wallet-credit prizes are paid into the app wallet when delivered.
     const credit = Number(String(c.prizeTiers.find((t: Row) => t.name === w.tier)?.prize || '').match(/Rs\.?\s*([\d,]+)/)?.[1]?.replace(/,/g, '') || 0);
-    if (status === 'Delivered' && credit) d.postLedger({ electricianId: w.electricianId, type: 'Campaign reward', amount: credit, reference: c.id, note: `${c.title} — ${w.tier}` });
-    if (status === 'Notified') d.add('notifications', { id: d.nextId('N'), category: 'Redemption', title: 'You won a prize!', message: `Congratulations! You won ${w.tier} in ${c.title}.`, audience: 'Specific electrician', target: w.electricianId, language: 'Urdu', date: nowStamp(), status: 'Sent', recipients: 1 });
+    if (status === 'Delivered' && credit) {
+      d.postLedger({ electricianId: w.electricianId, type: 'Campaign reward', amount: credit, reference: c.id, note: `${c.title} — ${w.tier}` });
+      d.notify(w.electricianId, 'Payment', 'Prize credited', `${rs(credit)} from ${c.title} (${w.tier}) has been added to your wallet.`);
+    }
+    if (status === 'Notified') d.notify(w.electricianId, 'Redemption', 'You won a prize!', `Congratulations! You won ${w.tier} in ${c.title}.`);
   };
   return (
     <>
