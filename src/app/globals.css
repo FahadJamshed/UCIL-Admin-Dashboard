@@ -70,13 +70,35 @@ kbd { font: 600 10px 'DM Sans'; color: var(--muted); border: 1px solid var(--lin
 .bell-pop { right: 0; width: 310px; }
 .bell-pop a strong { min-width: 26px; height: 22px; display: grid; place-items: center; border-radius: 6px; background: var(--brand-soft); color: var(--brand-text); font-size: 12px; }
 .bell-pop a span { font-size: 12px; }
-.profile { display: flex; align-items: center; gap: 9px; }
+.profile-wrap { position: relative; }
+.profile { display: flex; align-items: center; gap: 9px; padding: 4px 8px 4px 4px; border: 0; border-radius: 10px; background: none; text-align: left; }
+.profile:hover, .profile[aria-expanded="true"] { background: #f3f2ed; }
+.profile-caret { color: var(--muted); }
+.profile-pop { min-width: 230px; }
+.profile-pop-head { display: flex; flex-direction: column; padding: 8px 10px 10px; margin-bottom: 4px; border-bottom: 1px solid var(--line-2); }
+.profile-pop-head b { font-size: 13px; }
+.profile-pop-head small { font-size: 11px; color: var(--muted); }
 .admin-avatar { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; background: var(--brand); color: var(--brand-ink); font-weight: 800; font-size: 11px; }
 .profile-text { display: flex; flex-direction: column; line-height: 1.25; }
 .profile-text b { font-size: 12px; }
 .profile-text small { font-size: 11px; color: var(--muted); }
 .content { flex: 1; width: 100%; max-width: 1560px; margin: 0 auto; padding: 24px 28px 8px; }
 .loading { height: 50vh; }
+
+/* ---------- Login ---------- */
+.login-page { min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; background: var(--bg); }
+.login-card { width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 16px; padding: 28px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); }
+.login-card img { width: 160px; height: auto; }
+.login-card h1 { margin: 0 0 4px; font-size: 20px; }
+.login-card p { margin: 0; }
+.login-note, .login-error { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; }
+.login-note { background: var(--good-bg); color: var(--good); }
+.login-error { background: var(--bad-bg); color: var(--bad); }
+.password-wrap { position: relative; display: block; }
+.password-wrap .input { padding-right: 42px; }
+.password-wrap .icon-btn { position: absolute; top: 3px; right: 3px; }
+.login-submit { width: 100%; justify-content: center; min-height: 40px; }
+.login-demo { font-size: 11px; color: var(--muted); text-align: center; }
 .footer { display: flex; justify-content: space-between; gap: 12px; padding: 16px 28px 20px; color: var(--muted); font-size: 11px; max-width: 1560px; width: 100%; margin: 0 auto; }
 .scrim { position: fixed; inset: 0; z-index: 35; background: #1c1f2440; }
 

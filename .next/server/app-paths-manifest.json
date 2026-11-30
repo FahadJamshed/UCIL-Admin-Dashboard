@@ -1,7 +1,4 @@
 {
-  "/(admin)/dashboard/page": "app/(admin)/dashboard/page.js",
-  "/(admin)/dealers/page": "app/(admin)/dealers/page.js",
-  "/(admin)/wallet/withdrawals/[id]/page": "app/(admin)/wallet/withdrawals/[id]/page.js",
-  "/(admin)/missions/page": "app/(admin)/missions/page.js",
-  "/(admin)/campaigns/[id]/page": "app/(admin)/campaigns/[id]/page.js"
+  "/login/page": "app/login/page.js",
+  "/(admin)/dashboard/page": "app/(admin)/dashboard/page.js"
 }

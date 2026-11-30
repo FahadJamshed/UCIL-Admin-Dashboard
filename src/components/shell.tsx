@@ -2,9 +2,11 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { ArrowRight, Bell, ChevronLeft, ChevronRight, Menu, Search } from 'lucide-react';
+import { usePathname, useRouter } from 'next/navigation';
+import { ArrowRight, Bell, ChevronDown, ChevronLeft, ChevronRight, LogOut, Menu, Search } from 'lucide-react';
 import { NAV } from '@/lib/nav';
+import { initials } from '@/lib/format';
+import { AdminSession, SESSION_KEY, getSession, logout } from '@/lib/auth';
 import { usePortal } from './portal-provider';
 import { ToastProvider } from './ui';
 
@@ -15,7 +17,33 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   const [mobile, setMobile] = useState(false);
   const [q, setQ] = useState('');
   const [bell, setBell] = useState(false);
+  const [menu, setMenu] = useState(false);
+  const [session, setSession] = useState<AdminSession | null>(null);
+  const router = useRouter();
   const searchRef = useRef<HTMLInputElement>(null);
+  const profileRef = useRef<HTMLDivElement>(null);
+
+  // Route guard: no session → login, then come back to this page.
+  useEffect(() => {
+    const s = getSession();
+    if (!s) { router.replace(`/login?next=${encodeURIComponent(path)}`); return; }
+    setSession(s);
+    // Logging out in another tab logs this tab out too.
+    const onStorage = (e: StorageEvent) => { if (e.key === SESSION_KEY && !e.newValue) router.replace('/login?out=1'); };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, [router]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (!menu) return;
+    const close = (e: MouseEvent) => { if (!profileRef.current?.contains(e.target as Node)) setMenu(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenu(false); };
+    document.addEventListener('mousedown', close);
+    document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('mousedown', close); document.removeEventListener('keydown', esc); };
+  }, [menu]);
+
+  const signOut = () => { logout(); router.replace('/login?out=1'); };
 
   const current = NAV.find(n => path === n.href || path.startsWith(n.href + '/')) || NAV[0];
 
@@ -31,7 +59,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
     window.addEventListener('keydown', h);
     return () => window.removeEventListener('keydown', h);
   }, []);
-  useEffect(() => { setMobile(false); setBell(false); }, [path]);
+  useEffect(() => { setMobile(false); setBell(false); setMenu(false); }, [path]);
 
   const results = useMemo(() => {
     const s = q.trim().toLowerCase();
@@ -99,7 +127,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
                 )}
               </div>
               <div className="bell-wrap">
-                <button className="icon-btn bordered" aria-label="Pending actions" onClick={() => setBell(b => !b)}><Bell size={17} />{alerts.length > 0 && <i className="dot" />}</button>
+                <button className="icon-btn bordered" aria-label="Pending actions" onClick={() => { setBell(b => !b); setMenu(false); }}><Bell size={17} />{alerts.length > 0 && <i className="dot" />}</button>
                 {bell && (
                   <div className="pop bell-pop">
                     <b className="pop-title">Needs attention</b>
@@ -107,10 +135,22 @@ export default function Shell({ children }: { children: React.ReactNode }) {
                   </div>
                 )}
               </div>
-              <div className="profile"><span className="admin-avatar">SA</span><span className="profile-text"><b>Sarah Ahmed</b><small>Administrator</small></span></div>
+              <div className="profile-wrap" ref={profileRef}>
+                <button className="profile" aria-haspopup="menu" aria-expanded={menu} onClick={() => { setMenu(m => !m); setBell(false); }}>
+                  <span className="admin-avatar">{initials(session?.name || 'Admin')}</span>
+                  <span className="profile-text"><b>{session?.name}</b><small>{session?.role}</small></span>
+                  <ChevronDown size={14} className="profile-caret" />
+                </button>
+                {menu && (
+                  <div className="pop menu profile-pop" role="menu">
+                    <div className="profile-pop-head"><b>{session?.name}</b><small>{session?.email}</small></div>
+                    <button role="menuitem" className="danger" onClick={signOut}><LogOut size={15} />Log out</button>
+                  </div>
+                )}
+              </div>
             </div>
           </header>
-          <div className="content">{data.ready ? children : <div className="loading" aria-busy="true" />}</div>
+          <div className="content">{data.ready && session ? children : <div className="loading" aria-busy="true" />}</div>
           <footer className="footer"><span>© 2026 Universal Cables Industries Limited</span><span>UCIL Ustaad Admin · demo data stored in this browser</span></footer>
         </main>
       </div>
