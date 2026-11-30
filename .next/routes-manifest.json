@@ -1,0 +1,248 @@
+{
+  "version": 3,
+  "pages404": true,
+  "caseSensitive": false,
+  "basePath": "",
+  "redirects": [
+    {
+      "source": "/:path+/",
+      "destination": "/:path+",
+      "internal": true,
+      "statusCode": 308,
+      "regex": "^(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))/$"
+    },
+    {
+      "source": "/qr-scans",
+      "destination": "/coil-verification",
+      "statusCode": 307,
+      "regex": "^(?!/_next)/qr-scans(?:/)?$"
+    },
+    {
+      "source": "/qr-scans/:path*",
+      "destination": "/coil-verification",
+      "statusCode": 307,
+      "regex": "^(?!/_next)/qr-scans(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))?(?:/)?$"
+    },
+    {
+      "source": "/ranking",
+      "destination": "/rewards",
+      "statusCode": 307,
+      "regex": "^(?!/_next)/ranking(?:/)?$"
+    },
+    {
+      "source": "/ranking/:path*",
+      "destination": "/rewards",
+      "statusCode": 307,
+      "regex": "^(?!/_next)/ranking(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))?(?:/)?$"
+    },
+    {
+      "source": "/stores",
+      "destination": "/dealers",
+      "statusCode": 307,
+      "regex": "^(?!/_next)/stores(?:/)?$"
+    },
+    {
+      "source": "/stores/:path*",
+      "destination": "/dealers",
+      "statusCode": 307,
+      "regex": "^(?!/_next)/stores(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))?(?:/)?$"
+    },
+    {
+      "source": "/ai-ustaad",
+      "destination": "/dashboard",
+      "statusCode": 307,
+      "regex": "^(?!/_next)/ai-ustaad(?:/)?$"
+    },
+    {
+      "source": "/ai-ustaad/:path*",
+      "destination": "/dashboard",
+      "statusCode": 307,
+      "regex": "^(?!/_next)/ai-ustaad(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))?(?:/)?$"
+    },
+    {
+      "source": "/cable-measure",
+      "destination": "/dashboard",
+      "statusCode": 307,
+      "regex": "^(?!/_next)/cable-measure(?:/)?$"
+    },
+    {
+      "source": "/cable-measure/:path*",
+      "destination": "/dashboard",
+      "statusCode": 307,
+      "regex": "^(?!/_next)/cable-measure(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))?(?:/)?$"
+    }
+  ],
+  "headers": [],
+  "rewrites": {
+    "beforeFiles": [],
+    "afterFiles": [],
+    "fallback": []
+  },
+  "dynamicRoutes": [
+    {
+      "page": "/campaigns/[id]",
+      "regex": "^/campaigns/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/campaigns/(?<nxtPid>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/coil-verification/batches/[id]",
+      "regex": "^/coil\\-verification/batches/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/coil\\-verification/batches/(?<nxtPid>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/electricians/[id]",
+      "regex": "^/electricians/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/electricians/(?<nxtPid>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/electricians/[id]/edit",
+      "regex": "^/electricians/([^/]+?)/edit(?:/)?$",
+      "routeKeys": {
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/electricians/(?<nxtPid>[^/]+?)/edit(?:/)?$"
+    },
+    {
+      "page": "/missions/[id]",
+      "regex": "^/missions/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/missions/(?<nxtPid>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/products/[id]",
+      "regex": "^/products/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/products/(?<nxtPid>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/wallet/withdrawals/[id]",
+      "regex": "^/wallet/withdrawals/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/wallet/withdrawals/(?<nxtPid>[^/]+?)(?:/)?$"
+    }
+  ],
+  "staticRoutes": [
+    {
+      "page": "/",
+      "regex": "^/(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/(?:/)?$"
+    },
+    {
+      "page": "/_not-found",
+      "regex": "^/_not\\-found(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/_not\\-found(?:/)?$"
+    },
+    {
+      "page": "/campaigns",
+      "regex": "^/campaigns(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/campaigns(?:/)?$"
+    },
+    {
+      "page": "/coil-verification",
+      "regex": "^/coil\\-verification(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/coil\\-verification(?:/)?$"
+    },
+    {
+      "page": "/dashboard",
+      "regex": "^/dashboard(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/dashboard(?:/)?$"
+    },
+    {
+      "page": "/dealers",
+      "regex": "^/dealers(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/dealers(?:/)?$"
+    },
+    {
+      "page": "/electricians",
+      "regex": "^/electricians(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/electricians(?:/)?$"
+    },
+    {
+      "page": "/missions",
+      "regex": "^/missions(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/missions(?:/)?$"
+    },
+    {
+      "page": "/notifications",
+      "regex": "^/notifications(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/notifications(?:/)?$"
+    },
+    {
+      "page": "/products",
+      "regex": "^/products(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/products(?:/)?$"
+    },
+    {
+      "page": "/referrals",
+      "regex": "^/referrals(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/referrals(?:/)?$"
+    },
+    {
+      "page": "/rewards",
+      "regex": "^/rewards(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/rewards(?:/)?$"
+    },
+    {
+      "page": "/settings",
+      "regex": "^/settings(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/settings(?:/)?$"
+    },
+    {
+      "page": "/support",
+      "regex": "^/support(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/support(?:/)?$"
+    },
+    {
+      "page": "/wallet",
+      "regex": "^/wallet(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/wallet(?:/)?$"
+    }
+  ],
+  "dataRoutes": [],
+  "rsc": {
+    "header": "rsc",
+    "varyHeader": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch",
+    "prefetchHeader": "next-router-prefetch",
+    "didPostponeHeader": "x-nextjs-postponed",
+    "contentTypeHeader": "text/x-component",
+    "suffix": ".rsc",
+    "prefetchSuffix": ".prefetch.rsc",
+    "prefetchSegmentHeader": "next-router-segment-prefetch",
+    "prefetchSegmentSuffix": ".segment.rsc",
+    "prefetchSegmentDirSuffix": ".segments"
+  },
+  "rewriteHeaders": {
+    "pathHeader": "x-nextjs-rewritten-path",
+    "queryHeader": "x-nextjs-rewritten-query"
+  }
+}

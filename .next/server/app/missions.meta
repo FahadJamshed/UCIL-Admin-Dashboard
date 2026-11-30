@@ -1,0 +1,15 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/(admin)/layout,_N_T_/(admin)/missions/layout,_N_T_/(admin)/missions/page,_N_T_/missions"
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/e0ab1adbb2b4f092a36e44414f0978fb9f5620214bc7b777059f8a92f0caf3f9/$/missions",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/(admin)/missions/page"
+    },
+    "isFallback": false
+  }
+}
