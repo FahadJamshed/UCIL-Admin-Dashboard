@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Row } from './portal-provider';
 import { Btn, Field, Modal, Toggle } from './ui';
 import { ImageField, ImageShape } from './image-field';
@@ -16,8 +16,17 @@ export function RecordForm({ title, sub, fields, initial, onSave, onClose, saveL
 }) {
   const [f, setF] = useState<Row>(initial);
   const [err, setErr] = useState('');
+  const [imageBusy, setImageBusy] = useState(false);
+
+  const initKey = `${title}:${String(initial?.id ?? 'new')}`;
+  useEffect(() => {
+    setF(initial);
+    setErr('');
+  }, [initKey]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const set = (k: string, v: unknown) => { setF(x => ({ ...x, [k]: v })); setErr(''); };
   const save = () => {
+    if (imageBusy) return;
     const missing = fields.find(x => x.required && (f[x.key] === undefined || String(f[x.key]).trim() === ''));
     if (missing) return setErr(`${missing.label} is required.`);
     const negative = fields.find(x => x.type === 'number' && Number(f[x.key]) < 0);
@@ -31,7 +40,7 @@ export function RecordForm({ title, sub, fields, initial, onSave, onClose, saveL
     onClose();
   };
   return (
-    <Modal title={title} sub={sub} onClose={onClose} footer={<><Btn variant="secondary" onClick={onClose}>Cancel</Btn><Btn onClick={save}>{saveLabel}</Btn></>}>
+    <Modal title={title} sub={sub} onClose={onClose} footer={<><Btn variant="secondary" onClick={onClose}>Cancel</Btn><Btn disabled={imageBusy} onClick={save}>{imageBusy ? 'Processing image…' : saveLabel}</Btn></>}>
       <div className="form-grid">
         {fields.map(x => {
           const v = f[x.key] ?? '';
@@ -43,7 +52,7 @@ export function RecordForm({ title, sub, fields, initial, onSave, onClose, saveL
             </select>
           );
           else if (x.type === 'textarea') input = <textarea className="input" dir={x.dir} rows={4} value={v} placeholder={x.placeholder} onChange={e => set(x.key, e.target.value)} />;
-          else if (x.type === 'image') return <div key={x.key} className="field full"><span>{x.label}</span><ImageField value={f[x.key]} shape={x.shape} hint={x.hint} onChange={v => set(x.key, v)} /></div>;
+          else if (x.type === 'image') return <div key={x.key} className="field full"><span>{x.label}</span><ImageField value={f[x.key]} shape={x.shape} hint={x.hint} onChange={v => set(x.key, v)} onBusyChange={setImageBusy} /></div>;
           else if (x.type === 'toggle') input = <Toggle on={!!f[x.key]} onChange={b => set(x.key, b)} label={x.label} />;
           else input = <input className="input" dir={x.dir} type={x.type || 'text'} min={x.type === 'number' ? 0 : undefined} value={v} placeholder={x.placeholder} onChange={e => set(x.key, e.target.value)} />;
           return <Field key={x.key} label={x.label} full={x.full || x.type === 'textarea'} hint={x.hint}>{input}</Field>;

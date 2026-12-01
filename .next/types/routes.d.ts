@@ -4,7 +4,7 @@
 type AppRoutes = "/" | "/campaigns" | "/campaigns/[id]" | "/coil-verification" | "/coil-verification/batches/[id]" | "/dashboard" | "/dealers" | "/electricians" | "/electricians/[id]" | "/electricians/[id]/edit" | "/login" | "/missions" | "/missions/[id]" | "/notifications" | "/products" | "/products/[id]" | "/referrals" | "/rewards" | "/settings" | "/support" | "/wallet" | "/wallet/withdrawals/[id]"
 type PageRoutes = never
 type LayoutRoutes = "/"
-type RedirectRoutes = "/ai-ustaad" | "/ai-ustaad/[[...path]]" | "/cable-measure" | "/cable-measure/[[...path]]" | "/qr-scans" | "/qr-scans/[[...path]]" | "/ranking" | "/ranking/[[...path]]" | "/stores" | "/stores/[[...path]]"
+type RedirectRoutes = "/ai-ustaad" | "/ai-ustaad/[[...path]]" | "/cable-measure" | "/cable-measure/[[...path]]" | "/coil-verification/batches" | "/coil-verification/batches/[[...path]]" | "/qr-scans" | "/qr-scans/[[...path]]" | "/ranking" | "/ranking/[[...path]]" | "/stores" | "/stores/[[...path]]"
 type RewriteRoutes = never
 type Routes = AppRoutes | PageRoutes | LayoutRoutes | RedirectRoutes | RewriteRoutes
 
@@ -18,6 +18,8 @@ interface ParamMap {
   "/campaigns": {}
   "/campaigns/[id]": { "id": string; }
   "/coil-verification": {}
+  "/coil-verification/batches": {}
+  "/coil-verification/batches/[[...path]]": { "path"?: string[]; }
   "/coil-verification/batches/[id]": { "id": string; }
   "/dashboard": {}
   "/dealers": {}

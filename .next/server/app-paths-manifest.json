@@ -1,23 +1,5 @@
 {
-  "/login/page": "app/login/page.js",
+  "/page": "app/page.js",
   "/(admin)/dashboard/page": "app/(admin)/dashboard/page.js",
-  "/(admin)/electricians/page": "app/(admin)/electricians/page.js",
-  "/(admin)/electricians/[id]/page": "app/(admin)/electricians/[id]/page.js",
-  "/(admin)/electricians/[id]/edit/page": "app/(admin)/electricians/[id]/edit/page.js",
-  "/(admin)/coil-verification/page": "app/(admin)/coil-verification/page.js",
-  "/(admin)/coil-verification/batches/[id]/page": "app/(admin)/coil-verification/batches/[id]/page.js",
-  "/(admin)/wallet/page": "app/(admin)/wallet/page.js",
-  "/(admin)/wallet/withdrawals/[id]/page": "app/(admin)/wallet/withdrawals/[id]/page.js",
-  "/(admin)/rewards/page": "app/(admin)/rewards/page.js",
-  "/(admin)/missions/page": "app/(admin)/missions/page.js",
-  "/(admin)/missions/[id]/page": "app/(admin)/missions/[id]/page.js",
-  "/(admin)/campaigns/page": "app/(admin)/campaigns/page.js",
-  "/(admin)/campaigns/[id]/page": "app/(admin)/campaigns/[id]/page.js",
-  "/(admin)/products/page": "app/(admin)/products/page.js",
-  "/(admin)/products/[id]/page": "app/(admin)/products/[id]/page.js",
-  "/(admin)/dealers/page": "app/(admin)/dealers/page.js",
-  "/(admin)/referrals/page": "app/(admin)/referrals/page.js",
-  "/(admin)/notifications/page": "app/(admin)/notifications/page.js",
-  "/(admin)/support/page": "app/(admin)/support/page.js",
-  "/(admin)/settings/page": "app/(admin)/settings/page.js"
+  "/(admin)/coil-verification/page": "app/(admin)/coil-verification/page.js"
 }

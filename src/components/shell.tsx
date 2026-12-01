@@ -50,7 +50,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   // Badge counts shown beside sidebar items — only for queues that need admin action.
   const counts: Record<string, number> = {
     '/wallet': data.withdrawals.filter(w => ['Pending review', 'On Hold'].includes(w.status)).length,
-    '/coil-verification': data.rewardScans.filter(s => s.review === 'Pending review').length + data.coilChecks.filter(c => c.reported && c.reportStatus !== 'Resolved').length,
+    '/coil-verification': data.coilChecks.filter(c => c.reported && c.reportStatus !== 'Resolved').length,
     '/electricians': data.electricians.filter(e => e.cnicStatus === 'Pending').length + data.electricians.filter(e => e.lockedUntil).length + data.deleteRequests.filter(r => r.status === 'Pending').length,
   };
 
@@ -72,7 +72,6 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       ...data.rewardScans.filter(r => hit(r.code, r.id)).map(r => ({ t: r.code, d: `Reward scan · ${r.status}`, h: `/coil-verification?tab=reward-scans&open=${r.id}` })),
       ...data.coilChecks.filter(c => hit(c.serial, c.id)).map(c => ({ t: c.serial, d: `Coil check · ${c.result}`, h: `/coil-verification?open=${c.id}` })),
       ...data.missions.filter(m => hit(m.title, m.id)).map(m => ({ t: m.title, d: `Mission · ${m.status}`, h: `/missions/${m.id}` })),
-      ...data.qrBatches.filter(b => hit(b.name, b.id)).map(b => ({ t: b.name, d: `QR batch · ${b.id}`, h: `/coil-verification/batches/${b.id}` })),
       ...data.dealers.filter(d => hit(d.name, d.city)).map(d => ({ t: d.name, d: `Dealer · ${d.city}`, h: `/dealers?open=${d.id}` })),
       ...data.campaigns.filter(c => hit(c.titleEn, c.titleUr)).map(c => ({ t: c.titleEn, d: `Campaign · ${c.status}`, h: `/campaigns/${c.id}` })),
     ].slice(0, 8);
@@ -80,7 +79,6 @@ export default function Shell({ children }: { children: React.ReactNode }) {
 
   const alerts = [
     { n: counts['/wallet'], t: 'withdrawal requests awaiting action', h: '/wallet' },
-    { n: data.rewardScans.filter(s => s.review === 'Pending review').length, t: 'scans pending review', h: '/coil-verification?tab=flagged-review' },
     { n: data.coilChecks.filter(c => c.reported && c.reportStatus !== 'Resolved').length, t: 'open suspected fake coil reports', h: '/coil-verification' },
     { n: data.electricians.filter(e => e.cnicStatus === 'Pending').length, t: 'CNICs waiting for verification', h: '/electricians?tab=cnic-verification' },
     { n: data.electricians.filter(e => e.lockedUntil).length, t: 'locked electrician accounts', h: '/electricians?tab=locked-accounts' },
@@ -151,8 +149,8 @@ export default function Shell({ children }: { children: React.ReactNode }) {
               </div>
             </div>
           </header>
-          <div className="content">{data.storageFull && <div className="callout warning"><AlertTriangle size={16} /><span>Browser storage is full, so the latest change was not saved and will be lost on reload. Remove or replace some large images, or reset demo data in Settings.</span></div>}{data.ready && session ? children : <div className="loading" aria-busy="true" />}</div>
-          <footer className="footer"><span>© 2026 Universal Cables Industries Limited</span><span>UCIL Ustaad Admin · demo data stored in this browser</span></footer>
+          <div className="content">{data.storageFull && <div className="callout warning"><AlertTriangle size={16} /><span>Browser storage is full, so the latest change was not saved and will be lost on reload. Remove or replace some large images.</span></div>}{data.ready && session ? children : <div className="loading" aria-busy="true" />}</div>
+          <footer className="footer"><span>© 2026 {data.content?.contact?.company || 'Universal Cables Industries Ltd.'}</span><span>UCIL Ustaad Admin</span></footer>
         </main>
       </div>
     </ToastProvider>

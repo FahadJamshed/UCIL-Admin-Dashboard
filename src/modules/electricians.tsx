@@ -182,7 +182,8 @@ function DeletionRequests() {
 /** Admin-created account (normally electricians sign up in the app). */
 function AddElectrician({ onClose }: { onClose: () => void }) {
   const d = usePortal(), toast = useToast(), router = useRouter();
-  const [f, set] = useForm<Row>({ name: '', phone: '', city: '', area: '', experience: '', specialization: SPECIALIZATIONS[0] });
+  const defaultCap = d.settings.calculator?.defaultMaxDiscount ?? 15;
+  const [f, set] = useForm<Row>({ name: '', phone: '', city: '', area: '', experience: '', specialization: SPECIALIZATIONS[0], maxDiscount: '' });
   const [err, setErr] = useState('');
   const save = () => {
     const problem = validateElectrician(f, d.electricians);
@@ -192,9 +193,9 @@ function AddElectrician({ onClose }: { onClose: () => void }) {
     d.add('electricians', {
       ...f, name, phone: normalPhone(f.phone), experience: f.experience === '' ? '' : Number(f.experience), id,
       referralCode: `USTAAD-${name.replace(/[^A-Za-z]/g, '').slice(0, 1).toUpperCase()}${id.slice(-3)}`, referredBy: '',
-      rank: d.rankLevels.slice().sort((a, b) => a.minXp - b.minXp)[0]?.name || 'Starter Ustaad', xp: 0, balance: 0, pending: 0, lifetime: 0, verifiedScans: 0,
-      status: 'Active', cnic: '', cnicStatus: 'Not submitted', joined: today(), failedAttempts: 0, lockedUntil: '', maxDiscount: '', leaderboardHidden: false,
-      notificationPrefs: { redemptions: true, payments: true },
+      rank: d.rankLevels.slice().sort((a, b) => a.minXp - b.minXp)[0]?.name || 'Starter', xp: 0, balance: 0, pending: 0, lifetime: 0, verifiedScans: 0,
+      status: 'Active', cnic: '', cnicStatus: 'Not submitted', joined: today(), failedAttempts: 0, lockedUntil: '',
+      maxDiscount: f.maxDiscount === '' ? '' : Number(f.maxDiscount), leaderboardHidden: false,
     });
     d.log(`Added electrician ${name}`, 'user'); toast(`${name} added`);
     onClose();
@@ -210,6 +211,7 @@ function AddElectrician({ onClose }: { onClose: () => void }) {
         <Field label="Work area (optional)"><input className="input" value={f.area} onChange={x => set('area', x.target.value)} /></Field>
         <Field label="Years of experience"><input className="input" type="number" min={0} max={50} value={f.experience} onChange={x => set('experience', x.target.value)} /></Field>
         <Field label="Specialization"><select className="input" value={f.specialization} onChange={x => set('specialization', x.target.value)}>{SPECIALIZATIONS.map(s => <option key={s}>{s}</option>)}</select></Field>
+        <Field label="Max Quotation Builder discount (%)" hint={`Leave empty to use default (${defaultCap}%). Respected by the app’s Quotation Builder.`} full><input className="input" type="number" min={0} max={100} placeholder={String(defaultCap)} value={f.maxDiscount ?? ''} onChange={x => { set('maxDiscount', x.target.value); setErr(''); }} /></Field>
       </div>
       {err && <p className="error-msg">{err}</p>}
     </Modal>

@@ -1,15 +1,14 @@
 'use client';
 import { useMemo, useState } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Info, Package, Pencil, Percent, Plus, Trash2 } from 'lucide-react';
+import { Package, Pencil, Percent, Plus, Trash2 } from 'lucide-react';
 import { Thumb } from '@/components/image-field';
 import { Row, usePortal } from '@/components/portal-provider';
 import { RecordForm } from '@/components/record-form';
 import { Btn, Card, FilterSelect, PageHead, SearchBox, Status, Table, Tabs, Toggle, Toolbar, matches, useOpenRedirect, usePaged, useTab, useToast } from '@/components/ui';
-import { num, rs } from '@/lib/format';
+import { rs } from '@/lib/format';
 
-const TABS = ['Product Catalog', 'Categories', 'QR Batch Linking'];
+const TABS = ['Product Catalog', 'Categories'];
 
 export default function Products() {
   const [tab, setTab] = useTab(TABS);
@@ -18,12 +17,11 @@ export default function Products() {
   const [creating, setCreating] = useState(false);
   return (
     <>
-      <PageHead title="Products" sub="UCIL cable catalog and list rates. These rates feed the app’s Products tab and the Cable Calculator directly."
+      <PageHead title="Products" sub="UCIL cable catalog and list rates. These rates feed the app’s Products tab and the Quotation Builder directly."
         actions={tab === 'Product Catalog' ? <Btn icon={Plus} onClick={() => setCreating(true)}>Add product</Btn> : undefined} />
       <Tabs tabs={TABS} active={tab} onChange={setTab} />
       {tab === 'Product Catalog' && <Catalog />}
       {tab === 'Categories' && <Categories />}
-      {tab === 'QR Batch Linking' && <BatchLinking />}
       {creating && <ProductForm onClose={() => setCreating(false)} onCreated={id => router.push(`/products/${id}`)} />}
     </>
   );
@@ -33,6 +31,7 @@ function Catalog() {
   const d = usePortal(), router = useRouter();
   const [q, setQ] = useState(''), [cat, setCat] = useState(''), [status, setStatus] = useState(''), [elig, setElig] = useState('');
   const [bulk, setBulk] = useState(false);
+  const [editing, setEditing] = useState<Row | null>(null);
   const rows = useMemo(() => d.products.filter(p => matches(p, q) && (!cat || p.category === cat) && (!status || p.status === status) && (!elig || (elig === 'Reward eligible') === p.rewardEligible)), [d.products, q, cat, status, elig]);
   const { shown, pager } = usePaged(rows, 10, [q, cat, status, elig]);
   return (
@@ -45,19 +44,21 @@ function Catalog() {
         <span className="toolbar-spacer" />
         <Btn variant="secondary" icon={Percent} onClick={() => setBulk(true)}>Bulk rate update</Btn>
       </Toolbar>
-      <Table headers={['Product', 'Category', 'Size · Coil', 'Coil rate', 'Per meter', 'Reward / coil', 'Status']}>
+      <Table headers={['Product', 'Category', 'Size · Coil', 'Coil rate', 'Per meter', 'Reward / coil', 'Status', '']}>
         {shown.map(p => (
           <tr key={p.id} className="clickable" onClick={() => router.push(`/products/${p.id}`)}>
-            <td><div className="thumb-cell"><Thumb src={p.image} icon={Package} /><span><b>{p.name}</b><small className="subcell mono">{p.sku}</small></span></div></td><td>{p.category}</td>
+            <td><div className="thumb-cell"><Thumb src={p.image} icon={Package} alt={p.name} /><span><b>{p.name}</b><small className="subcell mono">{p.sku}</small></span></div></td><td>{p.category}</td>
             <td>{p.sizeLabel}<small className="subcell">{p.coilLengthMeters} m coil{p.currentRatingAmps ? ` · ${p.currentRatingAmps} A` : ''}</small></td>
             <td><b>{rs(p.coilRatePkr)}</b></td><td>{rs(p.ratePerMeterPkr)}</td>
             <td>{p.rewardEligible ? <>{rs(p.cash)}<small className="subcell">+{p.xp} XP</small></> : <span className="muted">Not eligible</span>}</td>
             <td><Status>{p.status}</Status></td>
+            <td><div className="row-actions" onClick={e => e.stopPropagation()}><button title="Edit product" aria-label={`Edit ${p.name}`} onClick={() => setEditing(p)}><Pencil size={15} /></button></div></td>
           </tr>
         ))}
       </Table>
       {pager}
       {bulk && <BulkRates onClose={() => setBulk(false)} />}
+      {editing && <ProductForm p={editing} onClose={() => setEditing(null)} />}
     </Card>
   );
 }
@@ -66,7 +67,7 @@ function Catalog() {
 function BulkRates({ onClose }: { onClose: () => void }) {
   const d = usePortal(), toast = useToast();
   return (
-    <RecordForm title="Bulk rate update" sub="Changes coil and per-meter list rates. New rates show in the app catalog and calculator immediately." saveLabel="Update rates"
+    <RecordForm title="Bulk rate update" sub="Changes coil and per-meter list rates. New rates show in the app catalog and Quotation Builder immediately." saveLabel="Update rates"
       initial={{ category: '', percent: '' }}
       fields={[
         { key: 'category', label: 'Apply to', type: 'select', options: [{ value: '*', label: 'All products' }, ...d.categories.map(c => ({ value: c.name, label: c.name }))], required: true },
@@ -88,7 +89,7 @@ export function ProductForm({ p, onClose, onCreated }: { p?: Row; onClose: () =>
   const d = usePortal(), toast = useToast();
   return (
     <RecordForm title={p ? 'Edit product' : 'Add product'}
-      initial={p ? { ...p } : { category: d.categories[0]?.name, conductor: 'Annealed copper', voltageRating: '450/750 V', coilLengthMeters: 90, rewardEligible: true, status: 'Active', cash: 0, xp: 0 }}
+      initial={p ? { ...p } : { image: '', category: d.categories[0]?.name, conductor: 'Annealed copper', voltageRating: '450/750 V', coilLengthMeters: 90, rewardEligible: true, status: 'Active', cash: 0, xp: 0 }}
       fields={[
         { key: 'image', label: 'Product image', type: 'image', shape: 'square', hint: 'Shown on the app product card and detail sheet. Square photo on a plain background works best (at least 800 × 800).' },
         { key: 'name', label: 'Product name', required: true, full: true },
@@ -97,7 +98,7 @@ export function ProductForm({ p, onClose, onCreated }: { p?: Row; onClose: () =>
         { key: 'sizeLabel', label: 'Size', required: true, placeholder: 'e.g. 7/.029 or 4mm² DC' },
         { key: 'coilLengthMeters', label: 'Coil length (m)', type: 'number', required: true },
         { key: 'coilRatePkr', label: 'Coil rate (PKR)', type: 'number', required: true },
-        { key: 'ratePerMeterPkr', label: 'Rate per meter (PKR)', type: 'number', required: true, hint: 'Used when the calculator is set to meters' },
+        { key: 'ratePerMeterPkr', label: 'Rate per meter (PKR)', type: 'number', required: true, hint: 'Used when the Quotation Builder is set to meters' },
         { key: 'conductor', label: 'Conductor' },
         { key: 'voltageRating', label: 'Voltage rating', placeholder: 'e.g. 450/750 V' },
         { key: 'currentRatingAmps', label: 'Max current (A)', type: 'number' },
@@ -106,7 +107,7 @@ export function ProductForm({ p, onClose, onCreated }: { p?: Row; onClose: () =>
         { key: 'safetyNotes', label: 'Safety note', type: 'textarea' },
         { key: 'rewardEligible', label: 'Reward eligible', type: 'toggle' },
         { key: 'status', label: 'Status', type: 'select', options: ['Active', 'Inactive'] },
-        { key: 'cash', label: 'Reward per coil (PKR)', type: 'number', hint: 'Shown as the indicative reward; default for new QR batches' },
+        { key: 'cash', label: 'Reward per coil (PKR)', type: 'number', hint: 'Credited when a valid code for this product is verified' },
         { key: 'xp', label: 'XP per coil', type: 'number' },
       ]}
       validate={r => d.products.some(x => x.sku.toLowerCase() === String(r.sku).toLowerCase() && x.id !== p?.id) ? 'This SKU already exists.' : !r.rewardEligible && Number(r.cash) > 0 ? 'Set the reward to 0 for products that are not reward eligible.' : null}
@@ -144,26 +145,6 @@ function Categories() {
           toast('Category saved');
         }}
         onClose={() => setEdit(null)} />}
-    </Card>
-  );
-}
-
-function BatchLinking() {
-  const d = usePortal(), router = useRouter();
-  return (
-    <Card>
-      <div className="callout info"><Info size={16} /><span>QR and scratch batches are created and managed in <Link className="row-link" href="/coil-verification?tab=qr-scratch-batches">Coil Verification & QR → QR & Scratch Batches</Link>. This view shows which products they’re linked to.</span></div>
-      <Table headers={['Product', 'Reward eligible', 'Batches', 'Active batches', 'Codes generated', 'Redeemed']}>
-        {d.products.map(p => {
-          const bs = d.qrBatches.filter(b => b.productId === p.id);
-          return (
-            <tr key={p.id} className="clickable" onClick={() => router.push(`/products/${p.id}?tab=qr-batches`)}>
-              <td><b>{p.name}</b><small className="subcell mono">{p.sku}</small></td><td>{p.rewardEligible ? 'Yes' : <span className="muted">No</span>}</td>
-              <td>{bs.length}</td><td>{bs.filter(b => b.status === 'Active').length}</td><td>{num(bs.reduce((n, b) => n + b.quantity, 0))}</td><td>{num(bs.reduce((n, b) => n + b.redeemed, 0))}</td>
-            </tr>
-          );
-        })}
-      </Table>
     </Card>
   );
 }

@@ -1,7 +1,7 @@
 'use client';
-import { useState } from 'react';
-import { AlertTriangle, CheckCircle2, Pencil, Play, Plus, Shuffle, Trash2 } from 'lucide-react';
-import { ImageField } from '@/components/image-field';
+import { useEffect, useState } from 'react';
+import { AlertTriangle, CheckCircle2, ImagePlus, Megaphone, Pencil, Play, Plus, Shuffle, Trash2 } from 'lucide-react';
+import { ImageField, Thumb } from '@/components/image-field';
 import { Row, usePortal } from '@/components/portal-provider';
 import { RecordForm } from '@/components/record-form';
 import { ActionMenu, Btn, Card, DetailGrid, DetailHeader, Facts, Field, PersonLink, RecordNotFound, Section, Status, Table, Tabs, Toggle, useTab, useToast } from '@/components/ui';
@@ -14,17 +14,22 @@ const COPY: [string, string][] = [['badge', 'Badge'], ['title', 'Title'], ['subt
 /** Cash amount in a prize like "PKR 15,000 Cash Bonus" or "Rs. 10,000 wallet credit". */
 export const prizeCash = (prize: string) => Number(String(prize || '').match(/(?:PKR|Rs\.?)\s*([\d,]+)/i)?.[1]?.replace(/,/g, '') || 0);
 
+const pickContent = (x: Row) => Object.fromEntries([...COPY.flatMap(([k]) => [`${k}En`, `${k}Ur`]), 'image', 'showOnHome'].map(k => [k, x[k] ?? '']));
+
 export function CampaignDetail({ id }: { id: string }) {
   const d = usePortal(), toast = useToast();
   const [tab, setTab] = useTab(TABS);
   const [editing, setEditing] = useState(false);
+  const [heroBroken, setHeroBroken] = useState(false);
   const c = d.campaigns.find(x => x.id === id);
+  useEffect(() => { setHeroBroken(false); }, [c?.image]);
   if (!c) return <RecordNotFound what="campaign" back="/campaigns" backLabel="Back to Campaigns" />;
   const save = (changes: Row, msg: string) => { d.update('campaigns', c.id, changes); d.log(`${c.titleEn}: ${msg}`); toast(msg); };
   const prizes = c.prizeTiers.reduce((n: number, t: Row) => n + Number(t.quantity || 0), 0);
   return (
     <>
       <DetailHeader back="/campaigns" backLabel="Back to Campaigns" title={c.titleEn}
+        media={<Thumb src={c.image} icon={Megaphone} wide size="lg" alt={c.titleEn} />}
         badges={<><Status>{c.status}</Status><span className="tag">{c.type}</span><span className="mono">{c.id}</span></>}
         actions={<>
           {['Draft', 'Scheduled'].includes(c.status) && <Btn icon={Play} onClick={() => save({ status: 'Active' }, 'Campaign activated')}>Activate now</Btn>}
@@ -36,7 +41,16 @@ export function CampaignDetail({ id }: { id: string }) {
       {tab === 'Overview' && (
         <div className="two-col">
           <Card title="Campaign details">
-            {c.image && <div className="campaign-hero">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={c.image} alt={c.titleEn} /></div>}
+            {c.image && !heroBroken ? (
+              <div className="campaign-hero">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={c.image} alt={c.titleEn} onError={() => setHeroBroken(true)} /></div>
+            ) : (
+              <div className="campaign-hero-empty">
+                <ImagePlus size={22} />
+                <b>No campaign banner image</b>
+                <small>Upload a 2:1 banner (1200 × 600 recommended) for the app home carousel.</small>
+                <Btn small variant="secondary" onClick={() => setTab('App Content')}>Upload banner</Btn>
+              </div>
+            )}
             <DetailGrid items={[['Title (English)', c.titleEn], ['Title (Urdu)', <span key="u" dir="rtl" className="urdu">{c.titleUr}</span>], ['Type', c.type], ['Start date', c.start], ['End date', c.end], ['Status', <Status key="s">{c.status}</Status>]]} />
             <div className="detail-section"><div className="section-title"><h3>Description & rules</h3></div><p className="body-copy">{c.descriptionEn || '—'}</p></div>
             {c.type === 'Reward multiplier' && <div className="callout warning top-gap"><AlertTriangle size={16} /><span>The current app shows this multiplier as text only. Scan rewards are not doubled until the app’s reward logic reads this setting.</span></div>}
@@ -58,15 +72,30 @@ export function CampaignDetail({ id }: { id: string }) {
 
 /** English / Urdu copy for every campaign text the app shows, with a live spotlight preview. */
 function AppContent({ c, save }: { c: Row; save: (r: Row, m: string) => void }) {
-  const pick = (x: Row) => Object.fromEntries([...COPY.flatMap(([k]) => [`${k}En`, `${k}Ur`]), 'image', 'showOnHome'].map(k => [k, x[k] ?? '']));
-  const [f, setF] = useState<Row>(pick(c));
+  const [f, setF] = useState<Row>(() => pickContent(c));
   const [lang, setLang] = useState<'En' | 'Ur'>('En');
-  const dirty = JSON.stringify(f) !== JSON.stringify(pick(c));
+  const [spotBroken, setSpotBroken] = useState(false);
+
+  const syncedSnapshot = JSON.stringify(pickContent(c));
+  useEffect(() => {
+    setF(pickContent(c));
+  }, [syncedSnapshot]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    setSpotBroken(false);
+  }, [f.image]);
+
+  const dirty = JSON.stringify(f) !== syncedSnapshot;
   const set = (k: string, v: unknown) => setF(x => ({ ...x, [k]: v }));
+  const hasBanner = Boolean(f.image) && !spotBroken;
   return (
     <>
       <Section title="App spotlight preview" action={<div className="seg"><button className={lang === 'En' ? 'active' : ''} onClick={() => setLang('En')}>English</button><button className={lang === 'Ur' ? 'active' : ''} onClick={() => setLang('Ur')}>اردو</button></div>}>
-        <div className={`spotlight${f.image ? ' has-image' : ''}`} dir={lang === 'Ur' ? 'rtl' : 'ltr'} style={f.image ? { backgroundImage: `linear-gradient(90deg, #0b0d12e6, #0b0d1240), url(${f.image})` } : undefined}>
+        {f.image && !spotBroken && (
+          /* eslint-disable-next-line @next/next/no-img-element */
+          <img src={f.image} alt="" hidden onError={() => setSpotBroken(true)} />
+        )}
+        <div className={`spotlight${hasBanner ? ' has-image' : ''}`} dir={lang === 'Ur' ? 'rtl' : 'ltr'} style={hasBanner ? { backgroundImage: `linear-gradient(90deg, #0b0d12e6, #0b0d1240), url("${f.image}")` } : undefined}>
           <div className="spot-top">{f[`badge${lang}`] && <span className="spot-badge">{f[`badge${lang}`]}</span>}{f[`period${lang}`] && <span className="spot-period">{f[`period${lang}`]}</span>}</div>
           <b>{f[`title${lang}`] || 'Campaign title'}</b>
           <span>{f[`subtitle${lang}`] || 'Subtitle'}</span>
@@ -91,7 +120,7 @@ function AppContent({ c, save }: { c: Row; save: (r: Row, m: string) => void }) 
         </div>
       </Section>
       <div className="toggle-row"><span><b>Show in app home carousel</b><small>Active campaigns with this on appear in the Home slider.</small></span><Toggle on={!!f.showOnHome} onChange={v => set('showOnHome', v)} label="Show on home" /></div>
-      <div className="form-actions">{dirty && <span className="muted">Unsaved changes</span>}<Btn variant="secondary" disabled={!dirty} onClick={() => setF(pick(c))}>Discard</Btn><Btn disabled={!dirty || !f.titleEn?.trim() || !f.titleUr?.trim()} onClick={() => save(f, 'App content saved')}>Save app content</Btn></div>
+      <div className="form-actions">{dirty && <span className="muted">Unsaved changes</span>}<Btn variant="secondary" disabled={!dirty} onClick={() => setF(pickContent(c))}>Discard</Btn><Btn disabled={!dirty || !f.titleEn?.trim() || !f.titleUr?.trim()} onClick={() => save(f, 'App content saved')}>Save app content</Btn></div>
     </>
   );
 }

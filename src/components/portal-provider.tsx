@@ -12,9 +12,7 @@ const initial = {
   deleteRequests: seed.deleteRequests as Row[],
   categories: seed.categories as Row[],
   products: seed.products as Row[],
-  qrBatches: seed.qrBatches as Row[],
   coilChecks: seed.coilChecks as Row[],
-  coilSerials: seed.coilSerials as Row[],
   rewardScans: seed.rewardScans as Row[],
   withdrawals: seed.withdrawals as Row[],
   ledger: seed.ledger as Row[],
@@ -52,7 +50,7 @@ export type Store = Data & {
   setLedgerStatus: (txId: string, status: LedgerStatus, note?: string) => void;
   /** Adds an XP history entry and moves the electrician's XP total and rank with it. */
   postXp: (entry: { electricianId: string; activity: string; xp: number; reference: string; note?: string }) => void;
-  /** Sends an in-app notification to one electrician (Payment or Redemption only). Respects the electrician's notification preferences in the app. */
+  /** Sends an in-app notification to one electrician (Payment or Redemption only). */
   notify: (electricianId: string, category: 'Payment' | 'Redemption', title: string, message: string) => void;
   /** Re-derives every electrician's rank from their XP (after rank levels change). */
   recalcRanks: () => void;
@@ -86,6 +84,34 @@ const applyEffect = (e: Row, t: Row, sign: 1 | -1) => {
 
 const STORAGE_KEY = 'ucil-ustaad-admin-v3';
 const adminName = () => getSession()?.name || 'Admin';
+
+function normalizeScan(s: Row): Row {
+  const status = s.status === 'Valid' || s.status === 'Credited' || s.review === 'Approved' ? 'Valid' : 'Invalid';
+  const rest = { ...s };
+  delete rest.review;
+  delete rest.reviewNote;
+  delete rest.reviewedAt;
+  delete rest.ledgerId;
+  delete rest.batchId;
+  return {
+    ...rest,
+    status,
+    cash: status === 'Valid' ? Number(s.cash || 0) : 0,
+    xp: status === 'Valid' ? Number(s.xp || 0) : 0,
+  };
+}
+
+function normalizeNotification(n: Row): Row {
+  return typeof n.status === 'string' && n.status.startsWith('Not sent')
+    ? { ...n, status: 'Sent', recipients: Math.max(1, Number(n.recipients || 0)) }
+    : n;
+}
+
+function normalizeActivity(a: Row): Row {
+  return typeof a.text === 'string' && a.text.includes('auto-flagged as suspicious')
+    ? { ...a, text: a.text.replace('auto-flagged as suspicious', 'marked invalid') }
+    : a;
+}
 let seq = 0;
 /** Unique id even when several records are created in the same millisecond. */
 const uid = (prefix: string) => `${prefix}-${Date.now().toString().slice(-6)}${(seq++ % 100).toString().padStart(2, '0')}`;
@@ -117,10 +143,41 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
         for (const k of Object.keys(initial) as (keyof Data)[]) {
           const base: any = initial[k];
           const v = stored?.[k];
-          if (Array.isArray(base)) merged[k] = Array.isArray(v) ? v : base;
+          if (Array.isArray(base)) {
+            if (Array.isArray(v)) {
+              merged[k] = k === 'rewardScans'
+                ? v.map(normalizeScan)
+                : k === 'notifications'
+                  ? v.filter((n: Row) => n.title !== 'Code under review').map(normalizeNotification)
+                  : k === 'rankLevels'
+                    ? (v.some((r: Row) => ['Starter Ustaad', 'Bronze Ustaad', 'Silver Ustaad', 'Gold Ustaad', 'Platinum Ustaad'].includes(r.name)) ? base : v)
+                    : k === 'ledger'
+                      ? v.filter((t: Row) => !(t.reference === 'RS-98307' && t.status === 'Pending'))
+                      : k === 'activity'
+                        ? v.map(normalizeActivity)
+                        : v;
+            } else {
+              merged[k] = base;
+            }
+          }
           else if (v && typeof v === 'object') {
             merged[k] = Object.fromEntries(Object.entries(base).map(([s, sv]) => [s, { ...(sv as Row), ...(v[s] || {}) }]));
           }
+        }
+        if (merged.settings?.qr) delete merged.settings.qr.allowDamagedReview;
+        if (merged.settings?.calculator) merged.settings.calculator.discountCapEnabled = true;
+        if (merged.content?.contact?.helpline === '0800-82450') {
+          merged.content.contact = { ...merged.content.contact, ...initial.content.contact };
+        }
+        if (Array.isArray(merged.electricians) && Array.isArray(merged.rankLevels)) {
+          merged.electricians = merged.electricians.map((e: Row) => {
+            const clean = { ...e };
+            delete clean.notificationPrefs;
+            const pendingCredits = Array.isArray(merged.ledger)
+              ? merged.ledger.filter((t: Row) => t.electricianId === clean.id && t.status === 'Pending' && Number(t.amount) > 0).reduce((s: number, t: Row) => s + Number(t.amount), 0)
+              : 0;
+            return { ...clean, pending: pendingCredits, rank: rankFor(merged.rankLevels, Number(clean.xp || 0)) || clean.rank };
+          });
         }
         setData(merged);
       }
@@ -134,9 +191,9 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
   }, [data, ready]);
 
   const add = useCallback((key: CollectionKey, item: Row) =>
-    setData(d => ({ ...d, [key]: [item, ...(d[key] as Row[])] })), []);
+    setData(d => ({ ...d, [key]: [key === 'rewardScans' ? normalizeScan(item) : item, ...(d[key] as Row[])] })), []);
   const update = useCallback((key: CollectionKey, id: string, changes: Row) =>
-    setData(d => ({ ...d, [key]: (d[key] as Row[]).map(r => (r.id === id ? { ...r, ...changes } : r)) })), []);
+    setData(d => ({ ...d, [key]: (d[key] as Row[]).map(r => (r.id === id ? (key === 'rewardScans' ? normalizeScan({ ...r, ...changes }) : { ...r, ...changes }) : r)) })), []);
   const remove = useCallback((key: CollectionKey, id: string) =>
     setData(d => ({ ...d, [key]: (d[key] as Row[]).filter(r => r.id !== id) })), []);
   const setCollection = useCallback((key: CollectionKey, rows: Row[]) => setData(d => ({ ...d, [key]: rows })), []);
@@ -177,17 +234,13 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
       }),
     })), []);
   const notify = useCallback((electricianId: string, category: 'Payment' | 'Redemption', title: string, message: string) =>
-    setData(d => {
-      const prefs = d.electricians.find(e => e.id === electricianId)?.notificationPrefs || { redemptions: true, payments: true };
-      const muted = category === 'Payment' ? prefs.payments === false : prefs.redemptions === false;
-      return {
-        ...d,
-        notifications: [{
-          id: uid('N'), category, title, message, audience: 'Specific electrician', target: electricianId, language: 'English', date: nowStamp(),
-          status: muted ? `Not sent (${category === 'Payment' ? 'payments' : 'redemptions'} muted)` : 'Sent', recipients: muted ? 0 : 1, read: false,
-        }, ...d.notifications],
-      };
-    }), []);
+    setData(d => ({
+      ...d,
+      notifications: [{
+        id: uid('N'), category, title, message, audience: 'Specific electrician', target: electricianId, language: 'English', date: nowStamp(),
+        status: 'Sent', recipients: 1, read: false,
+      }, ...d.notifications],
+    })), []);
   const recalcRanks = useCallback(() =>
     setData(d => ({ ...d, electricians: d.electricians.map(e => ({ ...e, rank: rankFor(d.rankLevels, Number(e.xp || 0)) || e.rank })) })), []);
 

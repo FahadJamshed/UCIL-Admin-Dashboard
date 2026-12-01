@@ -24,9 +24,9 @@ export function Avatar({ name, size = 30 }: { name: string; size?: number }) {
   return <span className="avatar" style={{ width: size, height: size }}>{initials(name)}</span>;
 }
 
-const GOOD = /^(active|verified|genuine|credited|paid|approved|completed|rewarded|qualified|sent|published|delivered|resolved|yes|eligible|claimed|visible|live)$/i;
-const WAIT = /^(pending|pending review|pending verification|pending first scan|on hold|processing|scheduled|draft|selected|notified|in progress|paused|open|investigating|requested|hidden|locked out|rate limited|not sent.*)$/i;
-const BAD = /^(blocked|rejected|invalid|suspicious|duplicate|damaged|ineligible|failed|expired|fake|unrecognized|counterfeit|revoked|deleted)$/i;
+const GOOD = /^(active|valid|verified|genuine|paid|approved|completed|rewarded|qualified|sent|published|delivered|resolved|yes|eligible|claimed|visible|live)$/i;
+const WAIT = /^(pending|pending review|pending verification|pending first scan|on hold|processing|scheduled|draft|selected|notified|in progress|paused|open|investigating|requested|hidden|locked out)$/i;
+const BAD = /^(blocked|rejected|invalid|failed|expired|fake|unrecognized|revoked|deleted)$/i;
 export function Status({ children }: { children: string }) {
   const s = String(children || '—');
   const tone = GOOD.test(s) ? 'good' : WAIT.test(s) ? 'wait' : BAD.test(s) ? 'bad' : 'neutral';
@@ -230,12 +230,12 @@ export function ActionMenu({ items }: { items: MenuItem[] }) {
   );
 }
 
-export function DetailHeader({ back, backLabel, title, avatar, badges, actions }: { back: string; backLabel: string; title: string; avatar?: string; badges?: React.ReactNode; actions?: React.ReactNode }) {
+export function DetailHeader({ back, backLabel, title, avatar, media, badges, actions }: { back: string; backLabel: string; title: string; avatar?: string; media?: React.ReactNode; badges?: React.ReactNode; actions?: React.ReactNode }) {
   return (
     <div className="detail-head">
       <Link href={back} className="back-link"><ArrowLeft size={15} />{backLabel}</Link>
       <div className="detail-title">
-        {avatar && <Avatar name={avatar} size={52} />}
+        {media || (avatar && <Avatar name={avatar} size={52} />)}
         <div className="detail-name"><h1>{title}</h1>{badges && <div className="detail-badges">{badges}</div>}</div>
         {actions && <div className="head-actions">{actions}</div>}
       </div>
@@ -290,7 +290,7 @@ export function ConfirmDialog({ title, message, confirmLabel = 'Confirm', danger
 }
 
 /* ---------- Forms ---------- */
-export function Field({ label, children, full, hint }: { label: string; children: React.ReactNode; full?: boolean; hint?: string }) {
+export function Field({ label, children, full, hint }: { label: string; children: React.ReactNode; full?: boolean; hint?: React.ReactNode }) {
   return <label className={`field${full ? ' full' : ''}`}><span>{label}</span>{children}{hint && <small>{hint}</small>}</label>;
 }
 export function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label?: string }) {

@@ -1,6 +1,7 @@
 /** @type {import('next').NextConfig} */
 const legacy = [
   ['/qr-scans', '/coil-verification'],
+  ['/coil-verification/batches', '/coil-verification'],
   ['/ranking', '/rewards'],
   ['/stores', '/dealers'],
   ['/ai-ustaad', '/dashboard'],

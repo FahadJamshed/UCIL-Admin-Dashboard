@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { ArrowDown, ArrowUp, Pencil, Plus, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, Mail, Pencil, Phone, Plus, Trash2 } from 'lucide-react';
 import { Row, usePortal } from '@/components/portal-provider';
 import { RecordForm } from '@/components/record-form';
 import { Btn, Card, ConfirmDialog, Empty, Field, PageHead, Status, Tabs, Toggle, useTab, useToast } from '@/components/ui';
@@ -23,18 +23,38 @@ export default function Support() {
   );
 }
 
+function phoneHref(raw: string) {
+  const clean = String(raw || '').replace(/\s*[–—-]\s*\d{1,2}\s*$/, '').split(/[,/]/)[0] || '';
+  const digits = clean.replace(/[^\d+]/g, '');
+  return digits ? `tel:${digits}` : '';
+}
+
 function Contact() {
   const d = usePortal(), toast = useToast();
   const [f, setF] = useState<Row>(d.content.contact);
-  const fields: [string, string][] = [['helpline', 'Helpline number (Call UCIL Support button)'], ['hours', 'Support hours']];
+  const tel = phoneHref(String(f.helpline || ''));
+  const email = String(f.email || '').trim();
+  const mailto = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? `mailto:${email}` : '';
   const save = () => {
-    if (!String(f.helpline).trim()) return toast('Helpline number is required');
-    d.setSection('content', 'contact', f); d.log('Updated support contact details'); toast('Support contact saved');
+    if (!String(f.helpline || '').trim()) return toast('Helpline number is required');
+    if (email && !mailto) return toast('Enter a valid email address');
+    d.setSection('content', 'contact', { ...f, email }); d.log('Updated support contact details'); toast('Support contact saved');
   };
   return (
-    <Card title="Helpline card">
-      <p className="card-note">Shown at the top of the app’s Help & Support sheet and on the coil-check “Call UCIL Helpline” button.</p>
-      <div className="form-grid">{fields.map(([k, l]) => <Field key={k} label={l}><input className="input" value={f[k]} onChange={e => setF({ ...f, [k]: e.target.value })} /></Field>)}</div>
+    <Card title="Helpline & official contact" action={
+      <div className="row-actions">
+        {tel && <a className="text-link" href={tel}><Phone size={13} /> Call helpline</a>}
+        {mailto && <a className="text-link" href={mailto}><Mail size={13} /> Send email</a>}
+      </div>
+    }>
+      <p className="card-note">Official UCIL contact details shown on the app’s Help & Support sheet and “Call UCIL Helpline” action.</p>
+      <div className="form-grid">
+        <Field label="Company name"><input className="input" value={f.company || ''} onChange={e => setF({ ...f, company: e.target.value })} /></Field>
+        <Field label="Support hours"><input className="input" value={f.hours || ''} onChange={e => setF({ ...f, hours: e.target.value })} /></Field>
+        <Field label="Helpline / phone (Call UCIL Support button)" hint={tel ? <a className="text-link" href={tel}>Call {f.helpline}</a> : undefined}><input className="input" value={f.helpline || ''} onChange={e => setF({ ...f, helpline: e.target.value })} /></Field>
+        <Field label="Official email" hint={mailto ? <a className="text-link" href={mailto}>{email}</a> : undefined}><input className="input" type="email" value={f.email || ''} onChange={e => setF({ ...f, email: e.target.value })} /></Field>
+        <Field label="Head office address" full><input className="input" value={f.address || ''} onChange={e => setF({ ...f, address: e.target.value })} /></Field>
+      </div>
       <div className="form-actions"><Btn onClick={save}>Save contact details</Btn></div>
     </Card>
   );

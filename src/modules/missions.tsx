@@ -10,8 +10,8 @@ import { fromInputDate, rs, toInputDate } from '@/lib/format';
 export const MISSION_STATUSES = ['Active', 'Draft', 'Paused', 'Expired'];
 // Mission categories and progress sources used by the app.
 export const CATEGORIES = ['scan', 'streak', 'tool', 'referral'];
-export const TRACKS = ['Verified scans (QR + scratch)', 'QR code scans', 'Scratch code scans', 'Daily scan streak', 'Saved estimates', 'Credited referrals'];
-export const ACTIONS = ['Scan', 'Cable Calculator', 'Refer & Earn', 'Wallet'];
+export const TRACKS = ['Verified scans (QR + scratch)', 'QR code scans', 'Scratch code scans', 'Daily scan streak', 'Saved quotation estimates', 'Credited referrals'];
+export const ACTIONS = ['Scan', 'Quotation Builder', 'Refer & Earn', 'Wallet'];
 const CATEGORY_LABEL: Record<string, string> = { scan: 'Scan', streak: 'Streak', tool: 'Tool', referral: 'Referral' };
 export const categoryLabel = (c: string) => CATEGORY_LABEL[c] || c;
 

@@ -6,9 +6,8 @@ import { Btn, Card, Field, FilterSelect, PageHead, SearchBox, Status, Table, Tab
 import { nowStamp, num } from '@/lib/format';
 
 const TABS = ['Notification History', 'Create Notification'];
-// The app only shows payment and redemption notifications, and electricians can mute either type.
+// The app only shows payment and redemption notifications, and alerts are always delivered.
 const CATEGORIES = ['Payment', 'Redemption'];
-const prefKey = (c: string) => (c === 'Payment' ? 'payments' : 'redemptions');
 
 export default function Notifications() {
   const [tab, setTab] = useTab(TABS);
@@ -31,7 +30,7 @@ function History() {
       <Toolbar>
         <SearchBox value={q} onChange={setQ} placeholder="Search title or message…" />
         <FilterSelect label="Payments & redemptions" value={cat} onChange={setCat} options={CATEGORIES} />
-        <span className="toolbar-spacer" /><small className="muted">Includes automatic alerts for withdrawals, reviewed scans, referral and prize credits.</small>
+        <span className="toolbar-spacer" /><small className="muted">Includes automatic alerts for withdrawals, verified scans, referral and prize credits.</small>
       </Toolbar>
       <Table headers={['Notification', 'Type', 'Audience', 'Sent', 'Recipients', 'Delivery', 'Read']}>
         {shown.map(n => (
@@ -55,12 +54,11 @@ function Create({ onSent }: { onSent: () => void }) {
   const [err, setErr] = useState('');
   const audience = d.electricians.filter(e => e.status === 'Active' && (
     f.audience === 'All electricians' ? true : f.audience === 'Specific electrician' ? e.id === f.target : f.audience === 'Rank' ? e.rank === f.target : e.city === f.target));
-  const muted = audience.filter(e => e.notificationPrefs?.[prefKey(f.category)] === false).length;
-  const recipients = audience.length - muted;
+  const recipients = audience.length;
   const send = () => {
     if (!f.title.trim() || !f.message.trim()) return setErr('Title and message are required.');
     if (f.audience !== 'All electricians' && !f.target) return setErr('Choose who should receive this notification.');
-    if (!recipients) return setErr(audience.length ? `Everyone in this audience has muted ${f.category.toLowerCase()} updates.` : 'No active electricians match this audience.');
+    if (!recipients) return setErr('No active electricians match this audience.');
     d.add('notifications', { ...f, id: d.nextId('N'), title: f.title.trim(), message: f.message.trim(), date: nowStamp(), status: 'Sent', recipients, read: false });
     d.log(`Sent ${f.category.toLowerCase()} notification “${f.title.trim()}”`);
     toast(`Sent to ${num(recipients)} electrician${recipients === 1 ? '' : 's'}`);
@@ -80,11 +78,11 @@ function Create({ onSent }: { onSent: () => void }) {
           <Field label={`Message (${f.message.length}/180)`} full><textarea className="input" rows={4} maxLength={180} dir={f.language === 'Urdu' ? 'rtl' : 'ltr'} value={f.message} onChange={e => setF({ ...f, message: e.target.value })} /></Field>
         </div>
         {err && <p className="error-msg">{err}</p>}
-        <div className="form-actions"><span className="muted">{num(recipients)} recipient{recipients === 1 ? '' : 's'}{muted ? ` · ${muted} muted ${f.category.toLowerCase()} updates` : ''}</span><Btn icon={Send} onClick={send}>Send notification</Btn></div>
+        <div className="form-actions"><span className="muted">{num(recipients)} recipient{recipients === 1 ? '' : 's'}</span><Btn icon={Send} onClick={send}>Send notification</Btn></div>
       </Card>
       <Card title="Preview">
         <div className="phone-preview"><div className="phone-message" dir={f.language === 'Urdu' ? 'rtl' : 'ltr'}><span className="phone-logo">U</span><div><b>{f.title || 'Notification title'}</b><small>UCIL Ustaad · now</small></div><p>{f.message || 'Your message will appear here.'}</p></div></div>
-        <div className="callout info"><Info size={16} /><span>Electricians who turned off “{f.category === 'Payment' ? 'Payment Updates' : 'Redemption Updates'}” in the app’s Notification Settings will not receive this. Push notifications need a push service on the backend; until then alerts appear in the in-app list.</span></div>
+        <div className="callout info"><Info size={16} /><span>Payment and redemption notifications are always sent to all active electricians in the selected audience. Push delivery requires a backend push service; until then alerts appear in the in-app list.</span></div>
       </Card>
     </div>
   );

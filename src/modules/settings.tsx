@@ -1,8 +1,7 @@
 'use client';
 import { useState } from 'react';
-import { RotateCcw } from 'lucide-react';
 import { Row, usePortal } from '@/components/portal-provider';
-import { Btn, Card, ConfirmDialog, Field, PageHead, ToggleRow, useToast } from '@/components/ui';
+import { Btn, Card, Field, PageHead, ToggleRow, useToast } from '@/components/ui';
 
 type NumField = { key: string; label: string; hint?: string; min?: number; max?: number };
 type Def = {
@@ -13,15 +12,14 @@ type Def = {
 // Every setting here maps to a rule the app enforces today (values taken from the app's code).
 const SECTIONS: Def[] = [
   { id: 'qr', title: 'QR & Scan Rules', desc: 'Fraud controls for reward scans (QR + scratch) and the coil authenticity check.',
-    nums: [{ key: 'rateLimitScans', label: 'Max scans per electrician in the window', min: 1, hint: 'App default: 15' }, { key: 'rateLimitWindowSec', label: 'Rate-limit window (seconds)', min: 10, hint: 'App default: 60. Extra scans show “Rate limited”.' }],
-    toggles: [{ key: 'allowDamagedReview', title: 'Send damaged codes to manual review', desc: 'Damaged or pending codes appear in Coil Verification → Flagged / Review.' }, { key: 'coilCheckEnabled', title: 'Asal ki Pehchan Krn (coil authenticity check) enabled', desc: 'The Genuine or Fake card on the app Home screen.' }] },
+    nums: [{ key: 'rateLimitScans', label: 'Max scans per electrician in the window', min: 1, hint: 'App default: 15' }, { key: 'rateLimitWindowSec', label: 'Rate-limit window (seconds)', min: 10, hint: 'App default: 60' }],
+    toggles: [{ key: 'coilCheckEnabled', title: 'Asal ki Pehchan Karein (coil authenticity check) enabled', desc: 'The Genuine or Unrecognized coil check card on the app Home screen.' }] },
   { id: 'withdrawals', title: 'Withdrawal Rules', desc: 'Limits and banks offered in the app’s Request Withdraw sheet. Payouts are sent manually to the electrician’s bank account.',
     nums: [{ key: 'min', label: 'Minimum withdrawal (PKR)', min: 1 }, { key: 'max', label: 'Maximum withdrawal (PKR)', min: 1 }, { key: 'fee', label: 'Fee (PKR)', min: 0, hint: 'App shows Fee PKR 0' }, { key: 'slaDays', label: 'Payout target (business days)', min: 1, hint: 'App says 1–2 business days' }],
     lists: [{ key: 'banks', label: 'Banks & wallets in the Add Bank Account list', hint: 'One per line. JazzCash and Easypaisa are entered as banks. Keep “Other Bank” last so electricians can type a name.' }],
     check: f => (Number(f.min) > Number(f.max) ? 'Minimum withdrawal cannot exceed the maximum.' : !f.banks?.length ? 'Add at least one bank.' : null) },
-  { id: 'calculator', title: 'Cable Calculator Discount', desc: 'Discount electricians can apply on quotations in the app’s Cable Calculator.',
-    toggles: [{ key: 'discountCapEnabled', title: 'Limit quotation discount', desc: 'Off = electricians can enter 0–100% (current app behaviour). On = capped at the default below, or the electrician’s own limit set on their profile.' }],
-    nums: [{ key: 'defaultMaxDiscount', label: 'Default max discount (%)', min: 0, max: 100 }] },
+  { id: 'calculator', title: 'Quotation Builder Discount', desc: 'Maximum discount electricians can apply on quotations in the app’s Quotation Builder.',
+    nums: [{ key: 'defaultMaxDiscount', label: 'Default max discount (%)', min: 0, max: 100, hint: 'Applied in the mobile app’s Quotation Builder unless a profile-specific limit is set on an electrician.' }] },
   { id: 'security', title: 'Account Security', desc: 'Login and OTP rules for electrician accounts.',
     nums: [{ key: 'maxLoginAttempts', label: 'Failed logins before lockout', min: 1, hint: 'App default: 5' }, { key: 'lockoutMinutes', label: 'Lockout duration (minutes)', min: 1, hint: 'App default: 5. Admins can unlock from the electrician profile.' }, { key: 'otpResendSeconds', label: 'OTP resend wait (seconds)', min: 10, hint: 'App default: 30' }] },
   { id: 'language', title: 'Language', desc: 'Languages available in the app (English LTR, Urdu RTL).',
@@ -31,17 +29,12 @@ const SECTIONS: Def[] = [
 ];
 
 export default function Settings() {
-  const d = usePortal(), toast = useToast();
-  const [resetting, setResetting] = useState(false);
+  const d = usePortal();
   return (
     <>
-      <PageHead title="Settings" sub="App-wide rules for scanning, withdrawals, the cable calculator, account security and language. Referral rules live under Referrals." />
+      <PageHead title="Settings" sub="App-wide rules for scanning, withdrawals, Quotation Builder discount limits, account security and language. Referral rules live under Referrals." />
       <div className="chips anchors">{SECTIONS.map(s => <a key={s.id} href={`#${s.id}`}>{s.title}</a>)}</div>
       {SECTIONS.map(s => <SettingsSection key={`${s.id}:${JSON.stringify(d.settings[s.id])}`} def={s} />)}
-      <Card className="danger-zone">
-        <div className="toggle-row"><span><b>Reset demo data</b><small>Restores every record in this browser to the original sample data.</small></span><Btn variant="secondary" icon={RotateCcw} onClick={() => setResetting(true)}>Reset</Btn></div>
-      </Card>
-      {resetting && <ConfirmDialog title="Reset all demo data?" message="All changes made in this browser will be lost." confirmLabel="Reset data" danger onConfirm={() => { d.reset(); toast('Demo data reset'); }} onClose={() => setResetting(false)} />}
     </>
   );
 }

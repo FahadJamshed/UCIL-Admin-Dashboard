@@ -31,7 +31,7 @@ export default function Dealers() {
         <Table headers={['Dealer', 'City / Area', 'Phone', 'Hours', 'Authorized badge', 'Listed in app', '']}>
           {shown.map(x => (
             <tr key={x.id}>
-              <td><b>{x.name}</b><small className="subcell">{x.address}</small></td><td>{x.city}<small className="subcell">{x.area}</small></td><td className="mono">{x.phone}</td><td>{x.hours}</td>
+              <td><b>{x.name}</b><small className="subcell">{x.address}</small></td><td>{x.city}<small className="subcell">{x.area}</small></td><td><a className="row-link mono" href={`tel:${String(x.phone).replace(/[^\d+]/g, '')}`}>{x.phone}</a></td><td>{x.hours}</td>
               <td><Toggle on={!!x.isAuthorized} label={`${x.name} authorized`} onChange={v => { d.update('dealers', x.id, { isAuthorized: v }); toast(v ? `${x.name} shows the Authorized badge` : `Authorized badge removed from ${x.name}`); }} />{x.isAuthorized && <ShieldCheck size={14} className="good inline-icon" />}</td>
               <td><Toggle on={x.status === 'Active'} label={`${x.name} listed`} onChange={v => { d.update('dealers', x.id, { status: v ? 'Active' : 'Inactive' }); toast(`${x.name} ${v ? 'listed in' : 'removed from'} the app`); }} /></td>
               <td><div className="row-actions"><button aria-label="Edit dealer" onClick={() => setOpen(x.id)}><Pencil size={15} /></button></div></td>

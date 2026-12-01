@@ -161,14 +161,14 @@ function XpSources() {
   const missionXp = d.missions.filter(m => m.status === 'Active').map(m => Number(m.xp));
   const range = (v: number[]) => (v.length ? `${Math.min(...v)}–${Math.max(...v)} XP` : '—');
   const rows: [string, string, string, string][] = [
-    ['QR / scratch scan', `${range(xps)} per coil`, 'Product default, overridable per QR batch', '/products'],
+    ['QR / scratch scan', `${range(xps)} per coil`, 'Configured per product in Products', '/products'],
     ['Mission completed', range(missionXp), 'Each mission’s reward', '/missions'],
     ['Successful referral', `${d.settings.referral.referrerXp} XP`, 'Referral rules', '/referrals?tab=referral-rules'],
     ['Manual adjustment', 'Any amount', 'XP History → Adjust XP', '/rewards?tab=xp-history'],
   ];
   return (
     <Card title="XP sources">
-      <div className="callout info"><Info size={16} /><span>The app awards XP only from these sources. XP is separate from the PKR cash wallet. Coil authenticity checks (Asal ki Pehchan Krn) do not award XP.</span></div>
+      <div className="callout info"><Info size={16} /><span>The app awards XP only from these sources. XP is separate from the PKR cash wallet. Coil authenticity checks (Asal ki Pehchan Karein) do not award XP.</span></div>
       <Table headers={['Source', 'Current XP', 'Configured in', '']}>
         {rows.map(([src, xp, where, href]) => <tr key={src}><td><b>{src}</b></td><td>{xp}</td><td>{where}</td><td><Link className="text-link" href={href}>Open</Link></td></tr>)}
       </Table>

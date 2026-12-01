@@ -68,21 +68,21 @@ function Overview({ e, onTab }: { e: Row; onTab: (t: string) => void }) {
   const d = usePortal();
   const paid = d.withdrawals.filter(w => w.electricianId === e.id && w.status === 'Paid').reduce((n, w) => n + w.amount, 0);
   const open = d.withdrawals.filter(w => w.electricianId === e.id && !['Paid', 'Rejected'].includes(w.status));
-  const flagged = d.rewardScans.filter(s => s.electricianId === e.id && s.status !== 'Credited').length;
+  const invalidScans = d.rewardScans.filter(s => s.electricianId === e.id && s.status === 'Invalid').length;
   const deletion = d.deleteRequests.find(r => r.electricianId === e.id && r.status === 'Pending');
   const referrer = e.referredBy ? d.person(e.referredBy) : undefined;
-  const calc = d.settings.calculator || { discountCapEnabled: false, defaultMaxDiscount: 15 };
-  const discount = !calc.discountCapEnabled ? 'Not capped (0–100%)' : `Up to ${e.maxDiscount !== '' && e.maxDiscount !== undefined ? e.maxDiscount : calc.defaultMaxDiscount}%${e.maxDiscount !== '' && e.maxDiscount !== undefined ? ' (own limit)' : ' (default)'}`;
+  const calc = d.settings.calculator || { defaultMaxDiscount: 15 };
+  const hasCustomDiscount = e.maxDiscount !== '' && e.maxDiscount !== undefined;
+  const discount = `Up to ${hasCustomDiscount ? e.maxDiscount : calc.defaultMaxDiscount}%${hasCustomDiscount ? ' (profile limit)' : ' (default limit)'}`;
   return (
     <div className="two-col">
       <Card title="Profile details">
         <DetailGrid items={[
-          ['Full name', e.name], ['Mobile number', e.phone], ['City', e.city], ['Work area', e.area || '—'],
+          ['Full name', e.name], ['Mobile number', <a key="ph" className="row-link mono" href={`tel:${String(e.phone).replace(/[^\d+]/g, '')}`}>{e.phone}</a>], ['City', e.city], ['Work area', e.area || '—'],
           ['Experience', years(e.experience)], ['Specialization', e.specialization || '—'], ['Registered', e.joined], ['Referral code', <span key="c" className="mono">{e.referralCode}</span>],
           ['Referred by', referrer ? <Link key="r" className="row-link" href={`/electricians/${referrer.id}`}>{referrer.name}</Link> : '—'],
           ['CNIC (prize winners)', <span key="n">{e.cnic || '—'} <Status>{e.cnicStatus || 'Not submitted'}</Status></span>],
-          ['Calculator discount', discount],
-          ['App notifications', `Payments ${e.notificationPrefs?.payments === false ? 'off' : 'on'} · Redemptions ${e.notificationPrefs?.redemptions === false ? 'off' : 'on'}`],
+          ['Quotation Builder discount', discount],
           ['Account status', <Status key="s">{e.status}</Status>], ['Status note', e.statusNote || '—'],
         ]} />
         {deletion && <p className="card-note top-gap">Account deletion requested on {deletion.date}. <Link className="text-link" href="/electricians?tab=deletion-requests">Review request</Link></p>}
@@ -92,7 +92,7 @@ function Overview({ e, onTab }: { e: Row; onTab: (t: string) => void }) {
           <DetailGrid items={[['Available balance', <b key="b">{rs(e.balance)}</b>], ['Pending rewards', rs(e.pending || 0)], ['Lifetime earned', rs(e.lifetime)], ['Withdrawn', rs(paid)], ['Open withdrawals', open.length ? `${open.length} · ${rs(open.reduce((n, w) => n + w.amount, 0))}` : 'None']]} />
         </Card>
         <Card title="Activity summary" action={<button className="text-link" onClick={() => onTab('Scan History')}>View scans</button>}>
-          <DetailGrid items={[['Verified coils (total)', num(e.verifiedScans)], ['Flagged scan attempts', flagged], ['Coil authenticity checks', d.coilChecks.filter(c => c.electricianId === e.id).length], ['Referrals made', d.referrals.filter(r => r.referrerId === e.id).length], ['Missions joined', d.missionParticipants.filter(p => p.electricianId === e.id).length], ['Badges earned', d.badges.filter(b => b.status === 'Active' && badgeValue(d, e, b.metric) >= Number(b.target)).length]]} />
+          <DetailGrid items={[['Verified coils (total)', num(e.verifiedScans)], ['Invalid scan attempts', invalidScans], ['Coil authenticity checks', d.coilChecks.filter(c => c.electricianId === e.id).length], ['Referrals made', d.referrals.filter(r => r.referrerId === e.id).length], ['Missions joined', d.missionParticipants.filter(p => p.electricianId === e.id).length], ['Badges earned', d.badges.filter(b => b.status === 'Active' && badgeValue(d, e, b.metric) >= Number(b.target)).length]]} />
         </Card>
       </div>
     </div>
@@ -127,10 +127,10 @@ function ScanTab({ e }: { e: Row }) {
     <>
       <Card title="Reward scans (QR & scratch)">
         <Table headers={['Code', 'Method', 'Product', 'Date', 'Reward', 'Outcome']} empty="No reward scans in this log.">
-          {scans.map(s => <tr key={s.id}><td><Link className="row-link mono" href={`/coil-verification?tab=reward-scans&open=${s.id}`}>{s.code}</Link></td><td>{s.method}</td><td>{d.product(s.productId)?.name || '—'}</td><td>{s.date}</td><td>{s.status === 'Credited' ? `${rs(s.cash)} + ${s.xp} XP` : '—'}</td><td><Status>{s.status}</Status></td></tr>)}
+          {scans.map(s => <tr key={s.id}><td><Link className="row-link mono" href={`/coil-verification?tab=reward-scans&open=${s.id}`}>{s.code}</Link></td><td>{s.method}</td><td>{d.product(s.productId)?.name || '—'}</td><td>{s.date}</td><td>{s.status === 'Valid' ? `${rs(s.cash)} + ${s.xp} XP` : '—'}</td><td><Status>{s.status}</Status></td></tr>)}
         </Table>
       </Card>
-      <Card title="Asal ki Pehchan Krn checks">
+      <Card title="Asal ki Pehchan Karein checks">
         <Table headers={['Serial', 'Product', 'Date', 'Result', 'Report']} empty="No coil checks yet.">
           {coil.map(c => <tr key={c.id}><td><Link className="row-link mono" href={`/coil-verification?open=${c.id}`}>{c.serial}</Link></td><td>{d.product(c.productId)?.name || 'Not recognised'}</td><td>{c.date}</td><td><Status>{c.result}</Status></td><td>{c.reported ? <Status>{c.reportStatus || 'Open'}</Status> : '—'}</td></tr>)}
         </Table>
@@ -225,7 +225,7 @@ export function ElectricianEdit({ id }: { id: string }) {
           <div><h3>Admin only</h3><p>Not editable by the electrician.</p></div>
           <div className="form-grid">
             {input('cnic', 'CNIC (for prize winners)', { placeholder: '35202-1234567-1' })}
-            <Field label="Max calculator discount (%)" hint={d.settings.calculator?.discountCapEnabled ? `Leave empty to use the default (${d.settings.calculator.defaultMaxDiscount}%)` : 'Applies only when the discount cap is on in Settings'}><input className="input" type="number" min={0} max={100} value={f.maxDiscount ?? ''} onChange={x => { set('maxDiscount', x.target.value); setErr(''); }} /></Field>
+            <Field label="Max Quotation Builder discount (%)" hint={`Leave empty to use the default limit (${d.settings.calculator?.defaultMaxDiscount ?? 15}%). Respected by the mobile app’s Quotation Builder.`}><input className="input" type="number" min={0} max={100} placeholder={String(d.settings.calculator?.defaultMaxDiscount ?? 15)} value={f.maxDiscount ?? ''} onChange={x => { set('maxDiscount', x.target.value); setErr(''); }} /></Field>
           </div>
         </section>
         <p className="card-note">Account status, lockout, leaderboard visibility and rank are managed from the profile actions and Rewards & Ranking. A new or changed CNIC goes to CNIC Verification.</p>
