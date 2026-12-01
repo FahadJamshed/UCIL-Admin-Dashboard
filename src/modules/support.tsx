@@ -36,9 +36,12 @@ function Contact() {
   const email = String(f.email || '').trim();
   const mailto = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? `mailto:${email}` : '';
   const save = () => {
+    if (!String(f.company || '').trim()) return toast('Company name is required');
     if (!String(f.helpline || '').trim()) return toast('Helpline number is required');
     if (email && !mailto) return toast('Enter a valid email address');
-    d.setSection('content', 'contact', { ...f, email }); d.log('Updated support contact details'); toast('Support contact saved');
+    if (!String(f.address || '').trim()) return toast('Address is required');
+    d.setSection('content', 'contact', { ...f, company: String(f.company).trim(), helpline: String(f.helpline).trim(), email, address: String(f.address).trim() });
+    d.log('Updated support contact details'); toast('Support contact saved');
   };
   return (
     <Card title="Helpline & official contact" action={

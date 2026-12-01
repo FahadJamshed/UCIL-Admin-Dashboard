@@ -98,6 +98,7 @@ function normalizeScan(s: Row): Row {
     status,
     cash: status === 'Valid' ? Number(s.cash || 0) : 0,
     xp: status === 'Valid' ? Number(s.xp || 0) : 0,
+    reason: s.reason === 'Code from a batch with a print fault' ? 'Code failed verification in UCIL system' : s.reason,
   };
 }
 
@@ -105,6 +106,27 @@ function normalizeNotification(n: Row): Row {
   return typeof n.status === 'string' && n.status.startsWith('Not sent')
     ? { ...n, status: 'Sent', recipients: Math.max(1, Number(n.recipients || 0)) }
     : n;
+}
+
+function normalizeFaq(f: Row): Row {
+  const fresh = (seed.support.faqs as Row[]).find(x => x.id === f.id);
+  if (!fresh) return f;
+  if (
+    /damaged/i.test(String(f.question || '') + String(f.answer || '')) ||
+    String(f.answer || '').includes('دستی طور پر') ||
+    String(f.answer || '').includes('Asal ki Pehchan Krn')
+  ) {
+    return fresh;
+  }
+  return f;
+}
+
+function normalizeMission(m: Row): Row {
+  const fresh = (seed.missions as Row[]).find(x => x.id === m.id);
+  if (fresh && m.id === 'mis-calc-estimate' && (/calculator|cable cost/i.test(String(m.title || '') + String(m.description || '') + String(m.action || '')))) {
+    return { ...m, ...fresh, status: m.status || fresh.status };
+  }
+  return m;
 }
 
 function normalizeActivity(a: Row): Row {
@@ -149,13 +171,19 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
                 ? v.map(normalizeScan)
                 : k === 'notifications'
                   ? v.filter((n: Row) => n.title !== 'Code under review').map(normalizeNotification)
-                  : k === 'rankLevels'
-                    ? (v.some((r: Row) => ['Starter Ustaad', 'Bronze Ustaad', 'Silver Ustaad', 'Gold Ustaad', 'Platinum Ustaad'].includes(r.name)) ? base : v)
-                    : k === 'ledger'
-                      ? v.filter((t: Row) => !(t.reference === 'RS-98307' && t.status === 'Pending'))
-                      : k === 'activity'
-                        ? v.map(normalizeActivity)
-                        : v;
+                  : k === 'faqs'
+                    ? v.map(normalizeFaq)
+                    : k === 'missions'
+                      ? v.map(normalizeMission)
+                      : k === 'withdrawals'
+                        ? v.map((w: Row) => w.id === 'WDR-8779' ? { ...w, history: Array.isArray(w.history) ? w.history.map((h: Row) => typeof h.note === 'string' && h.note.includes('suspicious scans') ? { ...h, note: 'Account blocked for repeated invalid scans. Amount returned to wallet.' } : h) : w.history } : w)
+                        : k === 'rankLevels'
+                          ? (v.some((r: Row) => ['Starter Ustaad', 'Bronze Ustaad', 'Silver Ustaad', 'Gold Ustaad', 'Platinum Ustaad'].includes(r.name)) ? base : v)
+                          : k === 'xpHistory'
+                            ? v.map((x: Row) => x.id === 'XP-9841' && x.note === 'Damaged code compensation' ? { ...x, note: 'Promotional bonus adjustment' } : x)
+                            : k === 'activity'
+                              ? v.map(normalizeActivity)
+                              : v;
             } else {
               merged[k] = base;
             }
@@ -163,6 +191,21 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
           else if (v && typeof v === 'object') {
             merged[k] = Object.fromEntries(Object.entries(base).map(([s, sv]) => [s, { ...(sv as Row), ...(v[s] || {}) }]));
           }
+        }
+        // Reconcile pre-audit legacy wallet ledger / electrician balances when migrating old browser storage.
+        const hasLegacyPendingScan = Array.isArray(merged.ledger) && merged.ledger.some((t: Row) => t.reference === 'RS-98307' && t.status === 'Pending');
+        const needsSeedWalletSync = Array.isArray(merged.ledger) && (hasLegacyPendingScan || !merged.ledger.some((t: Row) => String(t.reference || '').startsWith('COIL-HIST-')));
+        if (needsSeedWalletSync) {
+          const seedLedgerById = new Map((seed.ledger as Row[]).map(t => [t.id, t]));
+          const customLedger = (merged.ledger as Row[]).filter(t => !(t.reference === 'RS-98307' && t.status === 'Pending') && !seedLedgerById.has(t.id));
+          merged.ledger = [...customLedger, ...(seed.ledger as Row[])];
+          const seedElsById = new Map((seed.electricians as Row[]).map(e => [e.id, e]));
+          const customEls = (merged.electricians as Row[]).filter(e => !seedElsById.has(e.id));
+          const updatedSeedEls = (merged.electricians as Row[]).filter(e => seedElsById.has(e.id)).map(e => {
+            const baseEl = seedElsById.get(e.id)!;
+            return { ...e, balance: baseEl.balance, pending: baseEl.pending, lifetime: baseEl.lifetime, statusNote: e.statusNote === 'Repeated duplicate and suspicious scans' ? 'Repeated invalid scan attempts' : e.statusNote };
+          });
+          merged.electricians = [...customEls, ...updatedSeedEls];
         }
         if (merged.settings?.qr) delete merged.settings.qr.allowDamagedReview;
         if (merged.settings?.calculator) merged.settings.calculator.discountCapEnabled = true;
@@ -173,6 +216,7 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
           merged.electricians = merged.electricians.map((e: Row) => {
             const clean = { ...e };
             delete clean.notificationPrefs;
+            if (clean.statusNote === 'Repeated duplicate and suspicious scans') clean.statusNote = 'Repeated invalid scan attempts';
             const pendingCredits = Array.isArray(merged.ledger)
               ? merged.ledger.filter((t: Row) => t.electricianId === clean.id && t.status === 'Pending' && Number(t.amount) > 0).reduce((s: number, t: Row) => s + Number(t.amount), 0)
               : 0;

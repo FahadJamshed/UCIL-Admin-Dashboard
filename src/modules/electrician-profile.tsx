@@ -72,7 +72,7 @@ function Overview({ e, onTab }: { e: Row; onTab: (t: string) => void }) {
   const deletion = d.deleteRequests.find(r => r.electricianId === e.id && r.status === 'Pending');
   const referrer = e.referredBy ? d.person(e.referredBy) : undefined;
   const calc = d.settings.calculator || { defaultMaxDiscount: 15 };
-  const hasCustomDiscount = e.maxDiscount !== '' && e.maxDiscount !== undefined;
+  const hasCustomDiscount = String(e.maxDiscount ?? '').trim() !== '';
   const discount = `Up to ${hasCustomDiscount ? e.maxDiscount : calc.defaultMaxDiscount}%${hasCustomDiscount ? ' (profile limit)' : ' (default limit)'}`;
   return (
     <div className="two-col">
@@ -186,7 +186,7 @@ export function ElectricianEdit({ id }: { id: string }) {
     const cnic = String(f.cnic || '').trim();
     d.update('electricians', e.id, {
       name: f.name.trim(), phone: String(f.phone).replace(/[\s-]/g, ''), city: f.city, area: String(f.area || '').trim(), specialization: f.specialization,
-      experience: f.experience === '' ? '' : Number(f.experience), maxDiscount: f.maxDiscount === '' ? '' : Number(f.maxDiscount),
+      experience: f.experience === '' ? '' : Number(f.experience), maxDiscount: String(f.maxDiscount ?? '').trim() === '' ? '' : Number(f.maxDiscount),
       cnic, cnicStatus: cnic && cnic !== e.cnic ? 'Pending' : cnic ? e.cnicStatus : 'Not submitted',
     });
     d.log(`Updated profile of ${f.name.trim()}`, 'user');

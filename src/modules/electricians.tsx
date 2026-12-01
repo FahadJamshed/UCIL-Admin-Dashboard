@@ -26,7 +26,8 @@ export function validateElectrician(f: Row, all: Row[], id?: string) {
   if (all.some(x => digits(x.phone) === digits(f.phone) && x.id !== id)) return 'Another electrician already uses this phone number.';
   if (f.experience !== '' && f.experience !== undefined && (isNaN(Number(f.experience)) || Number(f.experience) < 0 || Number(f.experience) > 50)) return 'Experience must be between 0 and 50 years.';
   if (f.cnic && !/^\d{5}-\d{7}-\d$/.test(String(f.cnic).trim())) return 'CNIC must look like 35202-1234567-1.';
-  if (f.maxDiscount !== '' && f.maxDiscount !== undefined && (isNaN(Number(f.maxDiscount)) || Number(f.maxDiscount) < 0 || Number(f.maxDiscount) > 100)) return 'Max discount must be between 0 and 100%.';
+  const rawCap = String(f.maxDiscount ?? '').trim();
+  if (rawCap !== '' && (isNaN(Number(rawCap)) || Number(rawCap) < 0 || Number(rawCap) > 100)) return 'Max discount must be between 0 and 100%.';
   return null;
 }
 
@@ -195,7 +196,7 @@ function AddElectrician({ onClose }: { onClose: () => void }) {
       referralCode: `USTAAD-${name.replace(/[^A-Za-z]/g, '').slice(0, 1).toUpperCase()}${id.slice(-3)}`, referredBy: '',
       rank: d.rankLevels.slice().sort((a, b) => a.minXp - b.minXp)[0]?.name || 'Starter', xp: 0, balance: 0, pending: 0, lifetime: 0, verifiedScans: 0,
       status: 'Active', cnic: '', cnicStatus: 'Not submitted', joined: today(), failedAttempts: 0, lockedUntil: '',
-      maxDiscount: f.maxDiscount === '' ? '' : Number(f.maxDiscount), leaderboardHidden: false,
+      maxDiscount: String(f.maxDiscount ?? '').trim() === '' ? '' : Number(f.maxDiscount), leaderboardHidden: false,
     });
     d.log(`Added electrician ${name}`, 'user'); toast(`${name} added`);
     onClose();
